@@ -10,6 +10,8 @@
 
 ### 核心能力
 
+> 插件细节见 [docs/DETAIL.zh.md](docs/DETAIL.zh.md)
+
 - **双站点接入**：国内站与国际站可独立启用、登录与管理，账户信息互不影响。
 - **设备授权登录**：通过浏览器完成账号授权，凭据由 DSH 安全保存。
 - **供应商管理**：根据账户钱包与订阅状态，提供 API 或 Plan 订阅的供应商。
@@ -32,6 +34,8 @@ One-click access to OpenDesign China and International sites, with automatic sub
 > Unofficial community plugin. Not affiliated with or endorsed by OpenDesign.
 
 ### Key Features
+
+> Plugin details: [docs/DETAIL.md](docs/DETAIL.md)
 
 - **Dual-station access**: enable, sign in to, and manage China and International stations independently.
 - **Device authorization**: complete sign-in through the browser, with credentials stored securely by DSH.
