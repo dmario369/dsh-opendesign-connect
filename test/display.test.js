@@ -193,7 +193,7 @@ test("buildActivationUrl builds the canonical authorization link with deviceId a
 	);
 	assert.equal(
 		buildActivationUrl({
-			region: "global",
+			region: "inter",
 			activationUrl: "https://open-design.ai/cloud/cli/activate?deviceId=d1",
 			deviceId: "d1",
 			userCode: "u1"
@@ -385,7 +385,7 @@ test("pay-as-you-go and combined accounts expose the real wallet balance and cod
 			? { codingPlan: null, balanceUsd: 56.78 }
 			: { balanceUsd: 56.78, membershipTier: null }
 	});
-	const real = await readAccountQuota({ controlKey: "ctrl-test", workspaceId: "ws-test", fetchImpl, now, region: "global" });
+	const real = await readAccountQuota({ controlKey: "ctrl-test", workspaceId: "ws-test", fetchImpl, now, region: "inter" });
 	assert.equal(real.ok, true);
 	assert.equal(real.billing, "payg");
 	assert.equal(real.error, null);
@@ -473,18 +473,26 @@ test("config schema preserves enabled and selectedEfforts per model", () => {
 	assert.throws(() => Config({ ...DEFAULTS, models: [{ id: "x", enabled: "yes" }] }), /enabled/);
 });
 
+test("first-run configuration keeps both stations disabled", () => {
+	const config = Config({});
+	assert.equal(config.cnEnabled, false);
+	assert.equal(config.interEnabled, false);
+	assert.equal(Config({ cnEnabled: true, interEnabled: false }).cnEnabled, true);
+	assert.equal(Config({ cnEnabled: true, interEnabled: false }).interEnabled, false);
+});
+
 test("config schema persists connection test results per service station", () => {
 	const config = Config({
 		...DEFAULTS,
 		connectionTestState: "success",
 		connectionTestError: "",
-		connectionTestBaseURL: "https://global.example/v1",
+		connectionTestBaseURL: "https://inter.example/v1",
 		cnConnectionTestState: "error",
 		cnConnectionTestError: "gateway timeout",
 		cnConnectionTestBaseURL: "https://cn.example/v1"
 	});
 	assert.equal(config.connectionTestState, "success");
-	assert.equal(config.connectionTestBaseURL, "https://global.example/v1");
+	assert.equal(config.connectionTestBaseURL, "https://inter.example/v1");
 	assert.equal(config.cnConnectionTestState, "error");
 	assert.equal(config.cnConnectionTestError, "gateway timeout");
 	assert.equal(config.cnConnectionTestBaseURL, "https://cn.example/v1");

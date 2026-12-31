@@ -6,12 +6,12 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
 
 | Station | ID | Control plane | Default model gateway | Activation page |
 |---|---|---|---|---|
-| International | `global` | `https://amr-api.open-design.ai` | `https://amr-link.open-design.ai/v1` | `https://open-design.ai/cloud/cli/activate` |
+| International | `inter` | `https://amr-api.open-design.ai` | `https://amr-link.open-design.ai/v1` | `https://open-design.ai/cloud/cli/activate` |
 | China | `cn` | `https://api.opendesign.cn` | `https://api.opendesign.cn/v1` | `https://go.opendesign.cn/cloud/cli/activate` |
 
 - The China and International stations are enabled, signed in, signed out, and managed independently. Their credentials, model preferences, and usage caches are isolated.
-- Both stations are enabled by default and can be switched off separately with `cnEnabled` and `globalEnabled`.
-- `cnBaseURL` and `globalBaseURL` override each station's model gateway address.
+- Both stations are disabled by default on first use and can be enabled separately with `cnEnabled` and `interEnabled`.
+- `cnBaseURL` and `interBaseURL` override each station's model gateway address.
 
 ## Account and credentials
 
@@ -55,7 +55,7 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
 
 - The `OpenDesign Connect` settings card shows Connection, Models, and Quota and usage per station. Main rows are ordered as `OpenDesign` with a refresh button, `API钱包` with the balance, `Coding Plan · xx` with expiry, usage windows, and reset cards.
 - While refreshing, percentages, API amounts, and the duration part of plan, window, and reset-card countdowns show a loading state; the reset-card button stays labeled **Use**.
-- The sidebar shows a usage overview per station with quick refresh; `cnShowUsage` and `globalShowUsage` control sidebar visibility for each station.
+- The sidebar shows a usage overview per station with quick refresh; `cnShowUsage` and `interShowUsage` control sidebar visibility for each station.
 - Temporary messages appear at the top-right of the corresponding station section and disappear after about 5 seconds.
 
 ## Commands

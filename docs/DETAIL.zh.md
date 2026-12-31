@@ -6,12 +6,12 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
 
 | 站点 | 标识 | 控制面 | 默认模型网关 | 授权页 |
 |---|---|---|---|---|
-| 国际站 | `global` | `https://amr-api.open-design.ai` | `https://amr-link.open-design.ai/v1` | `https://open-design.ai/cloud/cli/activate` |
+| 国际站 | `inter` | `https://amr-api.open-design.ai` | `https://amr-link.open-design.ai/v1` | `https://open-design.ai/cloud/cli/activate` |
 | 国内站 | `cn` | `https://api.opendesign.cn` | `https://api.opendesign.cn/v1` | `https://go.opendesign.cn/cloud/cli/activate` |
 
 - 国内站与国际站可独立启用、登录、退出和管理，凭据、模型偏好与用量缓存互相隔离。
-- 默认启用两个站点，可分别通过 `cnEnabled`、`globalEnabled` 关闭。
-- `cnBaseURL`、`globalBaseURL` 可覆盖各站点的模型网关地址。
+- 首次使用时两个站点默认都不启用，可分别通过 `cnEnabled`、`interEnabled` 启用。
+- `cnBaseURL`、`interBaseURL` 可覆盖各站点的模型网关地址。
 
 ## 账号与凭据
 
@@ -55,7 +55,7 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
 
 - 设置页中的 `OpenDesign Connect` 卡片按站点显示连接、模型、额度与用量。主要行顺序为：`OpenDesign` 与刷新按钮、`API钱包` 与余额、`Coding Plan · xx` 与到期时间、额度窗口、重置卡。
 - 刷新期间，百分比、API 金额以及套餐、窗口和重置卡倒计时中的时长部分显示加载状态；重置卡按钮固定为「使用」。
-- 侧边栏显示各站点用量概览，支持快捷刷新；`cnShowUsage`、`globalShowUsage` 控制对应站点是否显示在侧边栏。
+- 侧边栏显示各站点用量概览，支持快捷刷新；`cnShowUsage`、`interShowUsage` 控制对应站点是否显示在侧边栏。
 - 临时提示显示在对应站点区块右上角，约 5 秒后自动消失。
 
 ## 命令

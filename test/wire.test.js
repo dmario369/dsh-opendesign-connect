@@ -187,9 +187,9 @@ test("credentials and settings binding resolve through DSH services", async () =
 		Config: (raw) => ({ ...raw, validated: true })
 	});
 	assert.equal(binding.resolved().region, "cn");
-	const updated = await binding.updateOwnConfig({ region: "global" });
-	assert.equal(saved.region, "global");
-	assert.equal(updated.region, "global");
+	const updated = await binding.updateOwnConfig({ region: "inter" });
+	assert.equal(saved.region, "inter");
+	assert.equal(updated.region, "inter");
 	assert.equal(updated.validated, true);
 });
 

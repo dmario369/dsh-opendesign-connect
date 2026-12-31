@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.4");
+	assert.equal(manifest.version, "0.0.6");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -150,11 +150,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.0.4", () => {
+test("internal user-agent versions match package version 0.0.6", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.4/, `${file} should advertise version 0.0.4`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.4\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.6/, `${file} should advertise version 0.0.6`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.6\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
@@ -181,18 +181,20 @@ test("models toolbar provides search and Refresh models", () => {
 	assert.match(client, /\.odg-model-search\{width:100%;min-width:0;max-width:none\}/);
 	assert.match(client, /\.odg-model-buttons\{grid-column:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:nowrap;min-width:0\}/);
 });
-test("stations can be enabled together or disabled together with per-station config flags", () => {
+test("stations are disabled by default and enabled individually with per-station config flags", () => {
 	const schema = read("lib/config-schema.js");
 	const index = read("lib/index.js");
-	assert.match(schema, /cnEnabled: true,\s*globalEnabled: true,/);
-	assert.match(schema, /cnEnabled: "boolean",\s*globalEnabled: "boolean",/);
-	assert.match(index, /const regionEnabled = \(config, region\) => region === "cn" \? config\.cnEnabled !== false : config\.globalEnabled !== false;/);
+	const client = read("lib/client.js");
+	assert.match(schema, /cnEnabled: false,\s*interEnabled: false,/);
+	assert.match(schema, /cnEnabled: "boolean",\s*interEnabled: "boolean",/);
+	assert.match(index, /const regionEnabled = \(config, region\) => region === "cn" \? config\.cnEnabled === true : config\.interEnabled === true;/);
 	assert.match(index, /enabled: regionEnabled\(config, region\)/);
-	assert.match(index, /cnEnabled: config\.cnEnabled !== false,\s*globalEnabled: config\.globalEnabled !== false,/);
-	assert.match(index, /cnEnabled: next\.cnEnabled !== false,\s*globalEnabled: next\.globalEnabled !== false,/);
-	assert.match(index, /const stationRegion = body\.stationRegion === "cn" \|\| body\.stationRegion === "global" \? body\.stationRegion : null;/);
-	assert.match(index, /patch\[stationRegion === "cn" \? "cnEnabled" : "globalEnabled"\] = body\.enabled;/);
-	assert.match(index, /const preferred = cnOn && !globalOn \? "cn" : globalOn && !cnOn \? "global" : null;/);
+	assert.match(index, /cnEnabled: config\.cnEnabled === true,\s*interEnabled: config\.interEnabled === true,/);
+	assert.match(index, /cnEnabled: next\.cnEnabled === true,\s*interEnabled: next\.interEnabled === true,/);
+	assert.match(client, /value === "cn" \? config\.cnEnabled === true : config\.interEnabled === true/);
+	assert.match(index, /const stationRegion = body\.stationRegion === "cn" \|\| body\.stationRegion === "inter" \? body\.stationRegion : null;/);
+	assert.match(index, /patch\[stationRegion === "cn" \? "cnEnabled" : "interEnabled"\] = body\.enabled;/);
+	assert.match(index, /const preferred = cnOn && !interOn \? "cn" : interOn && !cnOn \? "inter" : null;/);
 	assert.match(index, /if \(preferred !== null && regionOf\(next\) !== preferred\)/);
 });
 
@@ -281,14 +283,14 @@ test("host model routes, connection tests and sidebar usage are station-aware", 
 	assert.match(index, /const regionCatalogCache = new Map\(\);/);
 	assert.match(index, /const loadRegionCatalog = async \(config, region, \{ force = false \} = \{\}\) => \{/);
 	assert.match(index, /const modelsInfoPayloadForRegion = async \(config, region, entry\) => \{/);
-	assert.match(index, /cnBaseURL: config\.cnBaseURL,\s*globalBaseURL: config\.globalBaseURL,/);
-	assert.match(index, /cnBaseURL: next\.cnBaseURL,\s*globalBaseURL: next\.globalBaseURL,/);
-	assert.match(index, /const requested = url\.searchParams\.get\("region"\);[\s\S]{0,260}const region = requested === "cn" \|\| requested === "global" \? requested : regionOf\(config\);/);
-	assert.ok((index.match(/const region = body\?\.region === "cn" \|\| body\?\.region === "global" \? body\.region : regionOf\(config\);/g) || []).length >= 4, "model and test routes should accept a region");
+	assert.match(index, /cnBaseURL: config\.cnBaseURL,\s*interBaseURL: config\.interBaseURL,/);
+	assert.match(index, /cnBaseURL: next\.cnBaseURL,\s*interBaseURL: next\.interBaseURL,/);
+	assert.match(index, /const requested = url\.searchParams\.get\("region"\);[\s\S]{0,260}const region = requested === "cn" \|\| requested === "inter" \? requested : regionOf\(config\);/);
+	assert.ok((index.match(/const region = body\?\.region === "cn" \|\| body\?\.region === "inter" \? body\.region : regionOf\(config\);/g) || []).length >= 4, "model and test routes should accept a region");
 	assert.match(index, /const key = await requireCredential\(ctx, runtimeKeyRef\(region, config\.apiKeyEnv\)\);/);
 	assert.match(index, /baseURL: regionBaseURL\(config, region\)/);
 	assert.match(index, /const enabled = regionEnabled\(config, region\);/);
-	assert.match(index, /const regionShowUsage = \(config, region\) => region === "cn" \? config\.cnShowUsage !== false : config\.globalShowUsage !== false;/);
+	assert.match(index, /const regionShowUsage = \(config, region\) => region === "cn" \? config\.cnShowUsage !== false : config\.interShowUsage !== false;/);
 	assert.match(index, /res\.end\(JSON\.stringify\(\{ ok: true, source: "account", region, signedIn, enabled, showUsage: regionShowUsage\(config, region\), quota \}\)\);/);
 	assert.match(client, /if \(json\.enabled === false \|\| json\.signedIn === false \|\| json\.showUsage === false\)/);
 	assert.match(client, /sections\[region\]\.data\.enabled !== false && sections\[region\]\.data\.signedIn === true && sections\[region\]\.data\.showUsage !== false/);
@@ -299,12 +301,12 @@ test("models and usage panels have no badges and each station owns its sidebar s
 	const client = read("lib/client.js");
 	const schema = read("lib/config-schema.js");
 	const index = read("lib/index.js");
-	assert.match(schema, /cnShowUsage: true,\s*globalShowUsage: true,/);
-	assert.match(schema, /cnShowUsage: "boolean",\s*globalShowUsage: "boolean",/);
-	assert.match(index, /patch\[stationRegion === "cn" \? "cnShowUsage" : "globalShowUsage"\] = body\.showUsage;/);
-	assert.match(index, /cnShowUsage: config\.cnShowUsage !== false,\s*globalShowUsage: config\.globalShowUsage !== false,/);
-	assert.match(index, /cnShowUsage: next\.cnShowUsage !== false,\s*globalShowUsage: next\.globalShowUsage !== false,/);
-	assert.match(client, /function stationShowUsageOf\(config, region\) \{[\s\S]{0,180}config\.cnShowUsage : config\.globalShowUsage/);
+	assert.match(schema, /cnShowUsage: true,\s*interShowUsage: true,/);
+	assert.match(schema, /cnShowUsage: "boolean",\s*interShowUsage: "boolean",/);
+	assert.match(index, /patch\[stationRegion === "cn" \? "cnShowUsage" : "interShowUsage"\] = body\.showUsage;/);
+	assert.match(index, /cnShowUsage: config\.cnShowUsage !== false,\s*interShowUsage: config\.interShowUsage !== false,/);
+	assert.match(index, /cnShowUsage: next\.cnShowUsage !== false,\s*interShowUsage: next\.interShowUsage !== false,/);
+	assert.match(client, /function stationShowUsageOf\(config, region\) \{[\s\S]{0,180}config\.cnShowUsage : config\.interShowUsage/);
 	const modelsStart = client.indexOf("function StationModelsPanel(props) {");
 	const usageStart = client.indexOf("function StationUsagePanel(props) {");
 	const cardStart = client.indexOf("function DualStationCard(props) {");
@@ -363,14 +365,14 @@ test("chat picker exposes Coding Plan and API providers per station and respects
 	assert.match(index, /const providerRouteFor = \(config, region\) => \{[\s\S]{0,340}return region === "cn" \? `\$\{root\}-cn` : `\$\{root\}-inter`;/);
 	assert.match(index, /const providerApiRouteFor = \(config, region\) => `\$\{providerRouteFor\(config, region\)\}-api`;/);
 	assert.match(index, /const adapterCn = makeAdapter\("cn"\);/);
-	assert.match(index, /const adapterGlobal = makeAdapter\("global"\);/);
+	assert.match(index, /const adapterInter = makeAdapter\("inter"\);/);
 	assert.match(index, /const adapterCnApi = makeAdapter\("cn", true\);/);
-	assert.match(index, /const adapterGlobalApi = makeAdapter\("global", true\);/);
+	assert.match(index, /const adapterInterApi = makeAdapter\("inter", true\);/);
 	assert.match(index, /const registrarCn = createRegionRegistrar\("cn", adapterCn\);/);
-	assert.match(index, /const registrarGlobal = createRegionRegistrar\("global", adapterGlobal\);/);
+	assert.match(index, /const registrarInter = createRegionRegistrar\("inter", adapterInter\);/);
 	assert.match(index, /const createApiRegistrar = \(region, adapter\) => \{/);
 	assert.match(index, /const registrarCnApi = createApiRegistrar\("cn", adapterCnApi\);/);
-	assert.match(index, /const registrarGlobalApi = createApiRegistrar\("global", adapterGlobalApi\);/);
+	assert.match(index, /const registrarInterApi = createApiRegistrar\("inter", adapterInterApi\);/);
 	assert.match(index, /const route = \(\) => providerRouteFor\(resolved\(\), region\);/);
 	assert.match(index, /const route = \(\) => providerApiRouteFor\(resolved\(\), region\);/);
 	assert.match(index, /providerRoute: providerRouteFor\(config, region\),\s*models: regionModels\(config, region\)/);
@@ -381,7 +383,7 @@ test("chat picker exposes Coding Plan and API providers per station and respects
 	assert.match(index, /const providerDisplayName = \(region\) => \{[\s\S]{0,260}state\.hasApi && !state\.hasPlan\) return apiProviderDisplayName\(region\);/);
 	assert.match(index, /const rememberRegionTier = \(region, quota\) => \{[\s\S]{0,1500}regionBilling\.set\(region, \{ tier: raw, hasPlan, hasApi \}\);/);
 	assert.match(index, /providerName: \(\) => apiMode \? apiProviderDisplayName\(region\) : providerDisplayName\(region\)/);
-	assert.match(index, /refreshProviderNames = \(\) => \{[\s\S]{0,320}registrarCnApi\.refresh\(\);[\s\S]{0,120}registrarGlobalApi\.refresh\(\);/);
+	assert.match(index, /refreshProviderNames = \(\) => \{[\s\S]{0,320}registrarCnApi\.refresh\(\);[\s\S]{0,120}registrarInterApi\.refresh\(\);/);
 	assert.match(index, /for \(const region of REGION_IDS\) for \(const provider of \[providerRouteFor\(config, region\), providerApiRouteFor\(config, region\)\]\) if \(typeof provider === "string" && provider\.length > 0\) ctx\.emit\("llm\/models-updated", provider\);/);
 	assert.match(adapter, /if \(config\.enabled === false\) return \[\];/);
 	assert.match(adapter, /async listModels\(provider\) \{\s*if \(this\.dependencies\.options\(\)\.enabled === false\) return \[\];/);
