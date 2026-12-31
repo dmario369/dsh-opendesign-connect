@@ -1,6 +1,6 @@
 {
   "name": "dsh-opendesign-connect",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "One-click access to OpenDesign China and International sites, automatic balance and subscription detection, model management, and account quota and usage viewing.",
   "license": "MIT",
   "repository": {
@@ -23,7 +23,8 @@
     "docs",
     "lib",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "NOTICE"
   ],
   "keywords": [
     "dsh",
@@ -39,13 +40,19 @@
     "node": ">=22.19.0",
     "dsh": ">=0.1.0-rc.8 <0.5.0-0"
   },
-  "dependencies": {
-    "@yumusb/dsh-plugin-kit": "^0.4.0"
-  },
   "peerDependencies": {
     "@deepseek-ai/dsh-credentials": ">=0.1.0-rc.8 <0.5.0-0",
     "@deepseek-ai/dsh-launch-environment": ">=0.1.0-rc.8 <0.5.0-0",
-    "@deepseek-ai/dsh-llm": ">=0.1.0-rc.8 <0.5.0-0"
+    "@deepseek-ai/dsh-llm": ">=0.1.0-rc.8 <0.5.0-0",
+    "@earendil-works/pi-ai": ">=0.85.1 <2.0.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-credentials": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-error": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-launch-environment": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.2",
+    "@earendil-works/pi-ai": "1.11.0"
   },
   "dsh": {
     "bundle": {

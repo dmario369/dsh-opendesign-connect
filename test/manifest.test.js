@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -10,9 +10,11 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.2");
+	assert.equal(manifest.version, "0.0.3");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
+	assert.equal(manifest.dependencies, undefined);
+	assert.ok(manifest.peerDependencies["@earendil-works/pi-ai"]);
 	assert.equal(manifest.type, "module");
 	assert.equal(manifest.main, "lib/index.js");
 	assert.equal(manifest.exports["."], "./lib/index.js");
@@ -49,7 +51,8 @@ test("all manifest-listed runtime and display files exist", () => {
 		"locale/zh.json",
 		"docs/DETAIL.md",
 		"docs/DETAIL.zh.md",
-		"cordis.patch.yml"
+		"cordis.patch.yml",
+		"NOTICE"
 	]) {
 		assert.ok(existsSync(join(root, file)), `${file} must exist`);
 	}
@@ -101,7 +104,7 @@ test("adapter uses the plugin model-info builder", () => {
 	assert.match(adapter, /from "\.\/model-info\.js"/);
 });
 test("plugin has no telemetry and keeps state on the local computer", () => {
-	const libFiles = ["adapter.js", "auth.js", "catalog.js", "client.js", "config-schema.js", "display.js", "index.js", "model-info.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
+	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
 	for (const file of libFiles) {
 		const source = read(`lib/${file}`);
 		assert.doesNotMatch(source, /\b(?:telemetry|analytics|sendBeacon|localStorage|sessionStorage|indexedDB)\b|document\.cookie/i, `${file} must not collect telemetry or persist browser data`);
@@ -132,11 +135,26 @@ test("uninstalling the plugin clears OpenDesign credentials and local privacy da
 	assert.match(index, /Object\.prototype\.hasOwnProperty\.call\(deps, "dsh-opendesign-connect"\)/);
 });
 
-test("internal user-agent versions match package version 0.0.2", () => {
+test("plugin imports use only local modules, Node builtins and declared host packages", () => {
+	const libDir = join(root, "lib");
+	const allowedPackages = new Set(["@deepseek-ai/dsh-llm", "@deepseek-ai/dsh-credentials", "@deepseek-ai/dsh-launch-environment", "@deepseek-ai/cordis"]);
+	for (const file of readdirSync(libDir).filter((name) => name.endsWith(".js"))) {
+		const source = read(`lib/${file}`);
+		const specifiers = [...source.matchAll(/(?:\bfrom\s*|\bimport\()\s*"([^"]+)"/g)].map((match) => match[1]);
+		for (const specifier of specifiers) {
+			const ok = specifier.startsWith("./") || specifier.startsWith("../") || specifier.startsWith("node:")
+				|| allowedPackages.has(specifier)
+				|| specifier === "@earendil-works/pi-ai" || specifier.startsWith("@earendil-works/pi-ai/");
+			assert.ok(ok, `${file} imports from unexpected specifier ${specifier}`);
+		}
+	}
+});
+
+test("internal user-agent versions match package version 0.0.3", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.2/, `${file} should advertise version 0.0.2`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.2\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.3/, `${file} should advertise version 0.0.3`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.3\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
