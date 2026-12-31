@@ -1,7 +1,12 @@
 {
   "name": "dsh-opendesign-connect",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "One-click access to OpenDesign China and International sites, automatic balance and subscription detection, model management, and account quota and usage viewing.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmario369/dsh-opendesign-connect.git"
+  },
   "icon": "assets/opendesign-connect.svg",
   "type": "module",
   "main": "lib/index.js",
