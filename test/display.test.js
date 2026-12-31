@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { catalogEntryFields, composeModelEntry, fetchPlans, mergeCatalog, modelEnabledByDefault, resolveEntry, selectionNeedsReselect, servedEntries, squashId } from "../lib/catalog.js";
+import { catalogEntryFields, composeModelEntry, enabledModelEntries, fetchPlans, mergeCatalog, mergeModelStorage, modelEnabledByDefault, modelEntryForStorage, resolveEntry, selectionNeedsReselect, servedEntries, squashId } from "../lib/catalog.js";
 import { buildActivationUrl } from "../lib/auth.js";
 import { Config, DEFAULTS } from "../lib/config-schema.js";
 import { plainModelName, rawEffortName } from "../lib/display.js";
@@ -203,7 +203,7 @@ test("buildActivationUrl builds the canonical authorization link with deviceId a
 	);
 });
 
-test("reasoning levels have no hard-coded fallback when official metadata omits them", () => {
+test("a gateway default effort provides the published reasoning levels when no list is present", () => {
 	const { catalog } = mergeCatalog([{
 		id: "reasoning-without-levels",
 		supports_reasoning: true,
@@ -211,16 +211,44 @@ test("reasoning levels have no hard-coded fallback when official metadata omits 
 	}], new Map());
 	const resolved = resolveEntry("reasoning-without-levels", undefined, catalog);
 	assert.equal(resolved.reasoning, true);
-	assert.equal(resolved.availableEfforts, undefined);
-	assert.equal(resolved.selectedEfforts, undefined);
-	assert.equal(resolved.efforts, undefined);
+	assert.deepEqual(resolved.availableEfforts, ["low", "medium", "high"]);
+	assert.deepEqual(resolved.selectedEfforts, ["low", "medium", "high"]);
+	assert.deepEqual(resolved.efforts, ["low", "medium", "high"]);
 	const info = buildModelInfo({
 		provider: "opendesign-go",
 		id: "reasoning-without-levels",
 		resolved,
 		config: DEFAULT_CONFIG
 	});
-	assert.equal(info.reasoning, undefined);
+	assert.deepEqual(info.reasoning.efforts.map((effort) => effort.name), ["off", "low", "medium", "high"]);
+	assert.equal(resolved.defaultEffort, "medium");
+});
+
+test("fallback reasoning levels follow each published model family", () => {
+	const cases = [
+		["deepseek-v4.1-flash", "high", ["low", "medium", "high", "max"]],
+		["deepseek-v4.1-flash-1214", "high", ["low", "medium", "high", "max"]],
+		["kimi-k3.1-pro", "high", ["low", "medium", "high", "max"]],
+		["glm-5.4", "high", ["low", "medium", "high"]],
+		["qwen3.7-max", "medium", ["low", "medium", "high"]],
+		["other-reasoner", "medium", ["low", "medium", "high"]]
+	];
+	for (const [id, defaultEffort, expected] of cases) {
+		const { catalog } = mergeCatalog([{
+			id,
+			supports_reasoning: true,
+			metadata: { reasoning_effort: defaultEffort }
+		}], new Map());
+		const resolved = resolveEntry(id, undefined, catalog);
+		assert.deepEqual(resolved.availableEfforts, expected, id);
+		assert.equal(resolved.defaultEffort, defaultEffort, id);
+	}
+	const { catalog: explicit } = mergeCatalog([{
+		id: "deepseek-v4.1-flash",
+		supports_reasoning: true,
+		metadata: { reasoning_effort: "high", supported_reasoning_efforts: ["low", "high"] }
+	}], new Map());
+	assert.deepEqual(resolveEntry("deepseek-v4.1-flash", undefined, explicit).availableEfforts, ["low", "high"]);
 });
 
 test("refreshing the official catalog shows new levels while preserving an edited selection", () => {
@@ -287,6 +315,43 @@ test("servedEntries omits disabled models and preserves configured order", () =>
 	assert.deepEqual(servedEntries([], "catalog", ["a", "b"]).map((entry) => entry.id), ["a", "b"]);
 	assert.deepEqual(servedEntries([{ id: "x", enabled: true, selectedEfforts: [] }], "selected", []).map((entry) => entry.id), ["x"]);
 	assert.deepEqual(servedEntries([{ id: "y", enabled: true, selectedEfforts: ["low"] }], "selected", []).map((entry) => entry.id), ["y"]);
+});
+
+test("model storage keeps only enabled models and drops the runtime enabled flag", () => {
+	const raw = [
+		{ id: "a", name: "A", enabled: true, efforts: ["low", "high"], selectedEfforts: ["low"] },
+		{ id: "b", name: "B", enabled: false },
+		{ id: "c", name: "C" }
+	];
+	assert.deepEqual(modelEntryForStorage(raw[0]), { id: "a", name: "A", efforts: ["low", "high"], selectedEfforts: ["low"] });
+	assert.deepEqual(enabledModelEntries(raw), [
+		{ id: "a", name: "A", efforts: ["low", "high"], selectedEfforts: ["low"] },
+		{ id: "c", name: "C" }
+	]);
+});
+
+test("model preference updates add enabled entries and remove disabled entries", () => {
+	const existing = [
+		{ id: "kept", name: "Kept", enabled: true, efforts: ["low", "high"] },
+		{ id: "removed", name: "Removed", enabled: true },
+		{ id: "stale", name: "Stale", enabled: true },
+		{ id: "legacy-off", name: "Legacy", enabled: false }
+	];
+	const items = [
+		{ id: "kept", enabled: true, selectedEfforts: ["high"] },
+		{ id: "removed", enabled: false },
+		{ id: "added", enabled: true, selectedEfforts: [] },
+		{ id: "ignored-off", enabled: false }
+	];
+	const enabledEntries = [
+		{ id: "kept", name: "Kept", enabled: true, efforts: ["low", "high"], selectedEfforts: ["high"] },
+		{ id: "added", name: "Added", enabled: true, efforts: ["low", "high"], selectedEfforts: [] }
+	];
+	assert.deepEqual(mergeModelStorage(items, existing, enabledEntries), [
+		{ id: "kept", name: "Kept", efforts: ["low", "high"], selectedEfforts: ["high"] },
+		{ id: "added", name: "Added", efforts: ["low", "high"], selectedEfforts: [] },
+		{ id: "stale", name: "Stale" }
+	]);
 });
 
 test("removing the reasoning effort used by a session requires reselecting the model", () => {

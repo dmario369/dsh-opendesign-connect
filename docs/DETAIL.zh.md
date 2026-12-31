@@ -36,8 +36,10 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
   - 国内站公开套餐 `https://api.opendesign.cn/api/v1/public/cn/go-plans`
   - 国内站 API 钱包价格 `https://api.opendesign.cn/api/v1/public/model-prices`
 - 网关决定模型是否存在以及上下文、输出上限、输入模态、推理能力等能力信息；定价目录补充名称、模型类型与套餐可用性；媒体模型会记录在目录中，但不进入聊天模型选择器。
-- 每个站点独立保存模型偏好（国际站 `models`，国内站 `cnModels`），包括启用状态、推理等级 `selectedEfforts` 等字段。`modelSource` 为 `catalog` 时提供全部实时模型；为 `selected` 时只提供已保存列表中已启用的模型。首次使用的默认值为 `selected` 且模型列表为空，因此初始不会启用任何模型。
+- 每个站点独立保存模型偏好（国际站 `models`，国内站 `cnModels`）。profile 配置中只写入已启用模型的完整条目，条目存在即表示启用（不再保存 `enabled` 字段）；关闭模型会整条删除。推理等级选择保存在 `selectedEfforts` 中。`modelSource` 为 `catalog` 时提供全部实时模型；为 `selected` 时只提供已保存列表中已启用的模型。首次使用的默认值为 `selected` 且模型列表为空，因此初始不会启用任何模型。
 - 模型可用性测试可逐个检测模型（包括当前停用的模型），显示可用、不可用或无响应。模型调用使用配置中的重试次数、请求超时与流式超时。
+- 点击刷新模型会重新拉取实时模型列表及其推理等级；刷新、检测或保存期间“编辑推理等级”按钮不可点击，只要可用性检测结果为“可用”，无论模型开关是否启用都可编辑推理等级。
+- 当网关只给出默认 `reasoning_effort` 而没有支持列表时，推理等级回退为官方公布的系列取值：DeepSeek 与 Kimi 为 low/medium/high/max，GLM 与 Qwen 为 low/medium/high；Qwen 的 off 值对应选择器中的关闭状态。
 - 刷新完成可用性检测后，模型列表按“可用 → 无响应 → 不可用”排序，同组内按模型名称字母排序；汇总行提供按钮，按“全选可用 → 全选所有 → 全不选”循环切换。
 - 每个站点最近一次的模型顺序缓存在 `$DSH_HOME/dsh-opendesign-connect/model-order.json`；下次进入先按该顺序显示，待新的可用性结果返回后，如模型或可用性标签有变化再重新排序。
 - 倍率显示：API 钱包倍率优先读取实时模型或定价目录中的 `multiplier`；国内站从 `model-prices` 的 `apiWalletRate.multiplier` 读取；国际站从 `plans.json` 的 `creditMultiplier` 读取；没有倍率时不显示倍率标签。

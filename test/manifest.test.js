@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.8");
+	assert.equal(manifest.version, "0.0.9");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -155,11 +155,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.0.8", () => {
+test("internal user-agent versions match package version 0.0.9", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.8/, `${file} should advertise version 0.0.8`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.8\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.9/, `${file} should advertise version 0.0.9`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.9\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
@@ -271,7 +271,7 @@ test("model and usage panels load and mutate data per station", () => {
 	const models = client.slice(modelsStart, usageStart);
 	const usage = client.slice(usageStart, cardStart);
 	assert.match(models, /requestJson\(API\.info \+ "\?region=" \+ encodeURIComponent\(region\)\)/);
-	assert.match(models, /runModelWrite\(API\.toggleModel, \{ id: row\.id, enabled: enabledValue, region \}\)/);
+	assert.match(models, /runModelWrite\(API\.toggleModel, \{\s*id: row\.id,\s*enabled: enabledValue,\s*region,\s*\.\.\.\(selectedEfforts !== undefined \? \{ selectedEfforts \} : \{\}\)\s*\}\)/);
 	assert.match(models, /runModelWrite\(API\.updateModels, payload\)/);
 	assert.match(models, /const \[checkResults, setCheckResults\] = react\.useState\(\{\}\);/);
 	assert.match(models, /requestJson\(API\.check, \{[\s\S]{0,200}body: JSON\.stringify\(\{ region \}\)/);
@@ -613,6 +613,12 @@ test("model tests render per-row availability badges", () => {
 	assert.match(models, /text: t\("check\.unavailableShort"\), className: "odg-badge odg-err"/);
 	assert.match(models, /text: t\("check\.noResponse"\), className: "odg-badge"/);
 	assert.match(models, /h\("div", \{ key: "actions", className: "odg-model-row-actions" \}, \[[\s\S]{0,900}className: resultBadge\.className[\s\S]{0,400}key: "efforts"/);
+	assert.match(models, /requestJson\(API\.info \+ "\?region=" \+ encodeURIComponent\(region\) \+ "&force=1"\)/);
+	assert.match(models, /const canEditEffort = reasoning && checkResult === "available" && !refreshing && !checking && !selecting;/);
+	assert.match(models, /disabled: !canEditEffort,[\s\S]{0,200}if \(canEditEffort\) toggleEffortMenu\(row, event\);/);
+	assert.match(models, /const toggleEffort = async \(row, effort\) => \{\s*if \(refreshing \|\| checking \|\| selecting \|\| checkResults\[row\.id\] !== "available"\) return;/);
+	assert.match(models, /const readModels = async \(\) => \{[\s\S]{0,260}setEffortMenu\(null\);\s*setEffortSelected\(\[\]\);[\s\S]{0,220}&force=1/);
+	assert.match(models, /const selectedEfforts = Array\.isArray\(currentRow\.selectedEfforts\) \? \[\.\.\.currentRow\.selectedEfforts\] : undefined;/);
 	assert.match(client, /"check\.available": "可用"/);
 	assert.match(client, /"check\.unavailableShort": "不可用"/);
 	assert.match(client, /"check\.noResponse": "无响应"/);
@@ -692,11 +698,23 @@ test("model display order persists between visits and updates after availability
 	assert.match(index, /const order = await saveModelOrder\(region, body\.order\);/);
 });
 
-test("model writes reuse the cached catalog when every id is already stored", () => {
+test("model writes reuse the cached catalog when every enabled id is already stored", () => {
 	const index = read("lib/index.js");
 	assert.match(index, /const catalogForWrite = async \(config, region, needsLiveCatalog\) => \{/);
-	assert.match(index, /const entry = await catalogForWrite\(config, region, items\.some\(\(item\) => !existingIds\.has\(item\.id\)\)\);/);
-	assert.match(index, /const entry = await catalogForWrite\(config, region, !existingIds\.has\(id\)\);/);
+	assert.match(index, /const entry = await catalogForWrite\(config, region, enabledItems\.some\(\(item\) => !existingIds\.has\(item\.id\)\)\);/);
+	assert.match(index, /const entry = await catalogForWrite\(config, region, true\);/);
+});
+
+test("model preferences persist only enabled models as complete entries", () => {
+	const index = read("lib/index.js");
+	assert.match(index, /enabledModelEntries,/);
+	assert.match(index, /mergeModelStorage,/);
+	assert.match(index, /modelEntryForStorage,/);
+	assert.match(index, /const enabledItems = items\s*\.filter\(\(item\) => item\.enabled !== false\)\s*\.map\(\(item\) => \(\{ \.\.\.item, enabled: true \}\)\);/);
+	assert.match(index, /const entries = mergeModelStorage\(items, models, enabledEntries\);/);
+	assert.match(index, /const active = enabledModelEntries\(models\);[\s\S]{0,1400}entries = active\.filter\(\(entry\) => entry\.id !== id\);/);
+	assert.match(index, /const active = enabledModelEntries\(existing\);[\s\S]{0,600}models = buildModelEntries\(syncedIds, active\)\.map\(modelEntryForStorage\);/);
+	assert.match(index, /const requestedEfforts = Array\.isArray\(body\.selectedEfforts\)[\s\S]{0,700}if \(requestedEfforts !== undefined\) target = \{ \.\.\.target, selectedEfforts: requestedEfforts \};/);
 });
 
 test("models-check probes every model in the displayed list, including disabled models", () => {
