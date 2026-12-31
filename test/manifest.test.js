@@ -10,7 +10,9 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.1");
+	assert.equal(manifest.version, "0.0.2");
+	assert.equal(manifest.license, "MIT");
+	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.type, "module");
 	assert.equal(manifest.main, "lib/index.js");
 	assert.equal(manifest.exports["."], "./lib/index.js");
@@ -110,6 +112,9 @@ test("plugin has no telemetry and keeps state on the local computer", () => {
 	assert.match(read("lib/index.js"), /credentials\.set\(/);
 	assert.match(read("lib/reset-cards.js"), /pendingResetPath\(/);
 	assert.match(read("README.md"), /### 重要声明\s+本插件不会收集任何用户数据，请放心使用。/);
+	const readme = read("README.md");
+	assert.match(readme, /### 核心能力\s+> 插件细节见 \[docs\/DETAIL\.zh\.md\]\(docs\/DETAIL\.zh\.md\)/);
+	assert.match(readme, /### Key Features\s+> Plugin details: \[docs\/DETAIL\.md\]\(docs\/DETAIL\.md\)/);
 });
 
 test("uninstalling the plugin clears OpenDesign credentials and local privacy data", () => {
@@ -127,11 +132,11 @@ test("uninstalling the plugin clears OpenDesign credentials and local privacy da
 	assert.match(index, /Object\.prototype\.hasOwnProperty\.call\(deps, "dsh-opendesign-connect"\)/);
 });
 
-test("internal user-agent versions match package version 0.0.1", () => {
+test("internal user-agent versions match package version 0.0.2", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.1/, `${file} should advertise version 0.0.1`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.1\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.2/, `${file} should advertise version 0.0.2`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.2\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
