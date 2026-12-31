@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.3");
+	assert.equal(manifest.version, "0.0.4");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -150,11 +150,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.0.3", () => {
+test("internal user-agent versions match package version 0.0.4", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.3/, `${file} should advertise version 0.0.3`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.3\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.4/, `${file} should advertise version 0.0.4`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.4\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
