@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.6");
+	assert.equal(manifest.version, "0.0.7");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -104,7 +104,7 @@ test("adapter uses the plugin model-info builder", () => {
 	assert.match(adapter, /from "\.\/model-info\.js"/);
 });
 test("plugin has no telemetry and keeps state on the local computer", () => {
-	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
+	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "patch-cleanup.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
 	for (const file of libFiles) {
 		const source = read(`lib/${file}`);
 		assert.doesNotMatch(source, /\b(?:telemetry|analytics|sendBeacon|localStorage|sessionStorage|indexedDB)\b|document\.cookie/i, `${file} must not collect telemetry or persist browser data`);
@@ -130,7 +130,10 @@ test("uninstalling the plugin clears OpenDesign credentials and local privacy da
 	}
 	assert.match(index, /clearCredentialRef\(ref\)\.catch\(\(\) => undefined\)/);
 	assert.match(index, /await clearPendingReset\(\)/);
-	assert.match(index, /accountEmail: "", workspaceId: "", cnAccountEmail: "", cnWorkspaceId: ""/);
+	assert.match(index, /import \{ stripPluginPatchRows \} from "\.\/patch-cleanup\.js";/);
+	assert.match(index, /const clearPluginConfig = \(\) => \{/);
+	assert.match(index, /const text = stripPluginPatchRows\(readFileSync\(patchPath, "utf8"\)\);/);
+	assert.match(index, /writeFileSync\(patchPath, text, "utf8"\);/);
 	assert.match(index, /const profileDir = process\.env\.DSH_PROFILE_DIR;/);
 	assert.match(index, /Object\.prototype\.hasOwnProperty\.call\(deps, "dsh-opendesign-connect"\)/);
 });
@@ -150,11 +153,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.0.6", () => {
+test("internal user-agent versions match package version 0.0.7", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.6/, `${file} should advertise version 0.0.6`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.6\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.7/, `${file} should advertise version 0.0.7`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.7\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
@@ -285,16 +288,34 @@ test("host model routes, connection tests and sidebar usage are station-aware", 
 	assert.match(index, /const modelsInfoPayloadForRegion = async \(config, region, entry\) => \{/);
 	assert.match(index, /cnBaseURL: config\.cnBaseURL,\s*interBaseURL: config\.interBaseURL,/);
 	assert.match(index, /cnBaseURL: next\.cnBaseURL,\s*interBaseURL: next\.interBaseURL,/);
-	assert.match(index, /const requested = url\.searchParams\.get\("region"\);[\s\S]{0,260}const region = requested === "cn" \|\| requested === "inter" \? requested : regionOf\(config\);/);
-	assert.ok((index.match(/const region = body\?\.region === "cn" \|\| body\?\.region === "inter" \? body\.region : regionOf\(config\);/g) || []).length >= 4, "model and test routes should accept a region");
+	assert.match(index, /const requested = url\.searchParams\.get\("region"\);[\s\S]{0,260}const parsedRegion = parseRegion\(requested\);[\s\S]{0,160}if \(requested !== null && parsedRegion === null\)/);
+	assert.match(index, /const region = parsedRegion \?\? regionOf\(config\);/);
+	assert.ok((index.match(/const region = regionInputOf\(body\?\.region, regionOf\(config\)\);/g) || []).length >= 4, "model and test routes should accept a region");
+	assert.match(index, /region = regionInputOf\(body\?\.region, regionOf\(config\)\);/);
 	assert.match(index, /const key = await requireCredential\(ctx, runtimeKeyRef\(region, config\.apiKeyEnv\)\);/);
 	assert.match(index, /baseURL: regionBaseURL\(config, region\)/);
 	assert.match(index, /const enabled = regionEnabled\(config, region\);/);
 	assert.match(index, /const regionShowUsage = \(config, region\) => region === "cn" \? config\.cnShowUsage !== false : config\.interShowUsage !== false;/);
 	assert.match(index, /res\.end\(JSON\.stringify\(\{ ok: true, source: "account", region, signedIn, enabled, showUsage: regionShowUsage\(config, region\), quota \}\)\);/);
 	assert.match(client, /if \(json\.enabled === false \|\| json\.signedIn === false \|\| json\.showUsage === false\)/);
-	assert.match(client, /sections\[region\]\.data\.enabled !== false && sections\[region\]\.data\.signedIn === true && sections\[region\]\.data\.showUsage !== false/);
+	assert.match(client, /sections\[region\]\.data\.region === region && sections\[region\]\.data\.enabled !== false && sections\[region\]\.data\.signedIn === true && sections\[region\]\.data\.showUsage !== false/);
 	assert.match(client, /const fallbackBase = region === "cn" \? "https:\/\/api\.opendesign\.cn\/v1" : "https:\/\/amr-link\.open-design\.ai\/v1";/);
+});
+
+test("invalid region parameters are rejected and mismatched responses never cross stations", () => {
+	const index = read("lib/index.js");
+	const client = read("lib/client.js");
+	const regions = read("lib/regions.js");
+	assert.match(regions, /export function parseRegion\(value\) \{\s*return value === "cn" \|\| value === "inter" \? value : null;\s*\}/);
+	assert.match(index, /const regionInputOf = \(value, fallback\) => \{[\s\S]{0,160}const region = parseRegion\(value\);[\s\S]{0,120}region must be one of \$\{REGION_IDS\.join\(", "\)\}/);
+	assert.ok((index.match(/res\.statusCode = 400;[\s\S]{0,120}region must be one of \$\{REGION_IDS\.join\(", "\)\}/g) || []).length >= 3, "region query routes should reject unknown values");
+	assert.match(index, /const region = parsedRegion \?\? regionOf\(config\);/);
+	assert.match(index, /const region = regionInputOf\(body\?\.region, regionOf\(resolved\(\)\)\);/);
+	assert.match(index, /const region = regionInputOf\(body\?\.region, activeRegion\);/);
+	assert.match(client, /if \(!res\.ok \|\| json === null \|\| json\.ok !== true \|\| json\.region !== region\)/);
+	assert.match(client, /cardsJson\.region === region \? cardsJson : null/);
+	assert.match(client, /data\.region === region/);
+	assert.match(client, /json\.region !== region\) \{[\s\S]{0,220}region mismatch/);
 });
 
 test("models and usage panels have no badges and each station owns its sidebar switch and refresh button", () => {

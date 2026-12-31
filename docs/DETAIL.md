@@ -68,7 +68,7 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
 - The plugin contains no telemetry, analytics, tracking, or browser storage code (no `localStorage`, `sessionStorage`, `indexedDB`, or cookies).
 - All network requests go only to OpenDesign's official sites and local DSH addresses.
 - Settings and model preferences live in DSH profile settings; credentials live in DSH's credentials service; the pending reset-card record lives in the local file described above.
-- When the plugin is uninstalled (DSH emits `plugin-manager/operation` with reason `remove` and phase `started`, or disposal finds the plugin absent from the profile's dependencies), it clears both stations' control and runtime key references (including a custom `apiKeyEnv`), the pending reset-card record, account email and `workspaceId` fields, and in-memory caches. Normal restarts, disabling, or reloads do not trigger cleanup.
+- When the plugin is uninstalled (DSH emits `plugin-manager/operation` with reason `remove` and phase `started`, or disposal finds the plugin absent from the profile's dependencies), it removes the plugin's saved configuration row from the profile patch (including provider and model preferences), both stations' control and runtime key references (including a custom `apiKeyEnv`), the pending reset-card record, and in-memory caches; its model providers are unregistered when the plugin unloads. Normal restarts, disabling, or reloads do not trigger cleanup.
 
 ## Network endpoints
 

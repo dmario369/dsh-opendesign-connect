@@ -7,6 +7,7 @@ import { Config, DEFAULTS } from "../lib/config-schema.js";
 import { plainModelName, rawEffortName } from "../lib/display.js";
 import { buildModelInfo } from "../lib/model-info.js";
 import { classifyProbeAvailability } from "../lib/probe.js";
+import { normalizeRegion, parseRegion } from "../lib/regions.js";
 import { fetchResetCards } from "../lib/reset-cards.js";
 import { readAccountQuota, windowLabel } from "../lib/usage.js";
 
@@ -479,6 +480,17 @@ test("first-run configuration keeps both stations disabled", () => {
 	assert.equal(config.interEnabled, false);
 	assert.equal(Config({ cnEnabled: true, interEnabled: false }).cnEnabled, true);
 	assert.equal(Config({ cnEnabled: true, interEnabled: false }).interEnabled, false);
+});
+
+test("region ids accept only cn and inter", () => {
+	assert.equal(parseRegion("cn"), "cn");
+	assert.equal(parseRegion("inter"), "inter");
+	assert.equal(parseRegion("other"), null);
+	assert.equal(parseRegion("en"), null);
+	assert.equal(parseRegion(undefined), null);
+	assert.equal(normalizeRegion("cn"), "cn");
+	assert.equal(normalizeRegion("inter"), "inter");
+	assert.equal(normalizeRegion("unknown"), "inter");
 });
 
 test("config schema persists connection test results per service station", () => {

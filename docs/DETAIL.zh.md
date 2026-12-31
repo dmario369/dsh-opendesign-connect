@@ -68,7 +68,7 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
 - 插件不包含遥测、埋点、统计或浏览器本地存储代码（不使用 `localStorage`、`sessionStorage`、`indexedDB` 或 Cookie）。
 - 所有网络请求仅发往 OpenDesign 官方站点与本地 DSH 地址。
 - 设置与模型偏好保存在 DSH profile 设置中；凭据保存在 DSH credentials 服务中；待处理重置卡记录保存在上述本机文件中。
-- 卸载插件时（DSH 触发 `plugin-manager/operation` 的 `remove` 且阶段为 `started`，或插件销毁时检测到本插件不在 profile 的依赖列表中），自动清除两站控制密钥与推理密钥引用（含自定义 `apiKeyEnv`）、待处理重置卡记录、账号邮箱与 `workspaceId` 信息以及内存缓存。普通重启、停用或重载不会触发清理。
+- 卸载插件时（DSH 触发 `plugin-manager/operation` 的 `remove` 且阶段为 `started`，或插件销毁时检测到本插件不在 profile 的依赖列表中），自动移除 profile 补丁中本插件保存的配置行（包括供应商与模型偏好）、两站控制密钥与推理密钥引用（含自定义 `apiKeyEnv`）、待处理重置卡记录以及内存缓存；插件的模型供应商随插件卸载自动注销。普通重启、停用或重载不会触发清理。
 
 ## 网络端点
 
