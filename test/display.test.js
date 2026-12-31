@@ -478,6 +478,10 @@ test("first-run configuration keeps both stations disabled", () => {
 	const config = Config({});
 	assert.equal(config.cnEnabled, false);
 	assert.equal(config.interEnabled, false);
+	assert.equal(config.modelSource, "selected");
+	assert.equal(config.cnModelSource, "selected");
+	assert.deepEqual(config.models, []);
+	assert.deepEqual(config.cnModels, []);
 	assert.equal(Config({ cnEnabled: true, interEnabled: false }).cnEnabled, true);
 	assert.equal(Config({ cnEnabled: true, interEnabled: false }).interEnabled, false);
 });

@@ -36,8 +36,10 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
   - China public plans at `https://api.opendesign.cn/api/v1/public/cn/go-plans`
   - China API wallet prices at `https://api.opendesign.cn/api/v1/public/model-prices`
 - The gateway decides which models exist and their capabilities such as context window, output limit, input modalities, and reasoning. The pricing catalog adds names, model types, and plan availability. Media models are catalogued but excluded from the chat model picker.
-- Model preferences are saved separately per station (`models` for International, `cnModels` for China), including enabled state and reasoning levels in `selectedEfforts`. When `modelSource` is `catalog`, all live models are offered by default; when it is `selected`, only models in the saved list are offered.
+- Model preferences are saved separately per station (`models` for International, `cnModels` for China), including enabled state and reasoning levels in `selectedEfforts`. When `modelSource` is `catalog`, all live models are offered; when it is `selected`, only enabled models in the saved list are offered. A fresh configuration starts with `selected` and an empty list, so no models are enabled initially.
 - Availability checks can test each model individually, including disabled models, and report available, unavailable, or no response. Model calls use the configured retry count, request timeout, and streaming timeout.
+- After availability checks complete, models are ordered as available, no response, then unavailable, with each group sorted alphabetically by model name. The summary row provides a button cycling through select available, select all, and select none.
+- The latest ordering per station is cached in `$DSH_HOME/dsh-opendesign-connect/model-order.json`; the next visit shows it until fresh availability results arrive, then re-sorts if models or availability labels changed.
 - Multiplier display: the API wallet multiplier is read first from `multiplier` on live models or in the pricing catalog; for China it comes from `apiWalletRate.multiplier` in `model-prices`; for International it comes from `creditMultiplier` in `plans.json`. No badge is shown when no multiplier is available.
 
 ## Quota and usage
@@ -67,8 +69,8 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
 
 - The plugin contains no telemetry, analytics, tracking, or browser storage code (no `localStorage`, `sessionStorage`, `indexedDB`, or cookies).
 - All network requests go only to OpenDesign's official sites and local DSH addresses.
-- Settings and model preferences live in DSH profile settings; credentials live in DSH's credentials service; the pending reset-card record lives in the local file described above.
-- When the plugin is uninstalled (DSH emits `plugin-manager/operation` with reason `remove` and phase `started`, or disposal finds the plugin absent from the profile's dependencies), it removes the plugin's saved configuration row from the profile patch (including provider and model preferences), both stations' control and runtime key references (including a custom `apiKeyEnv`), the pending reset-card record, and in-memory caches; its model providers are unregistered when the plugin unloads. Normal restarts, disabling, or reloads do not trigger cleanup.
+- Settings and model preferences live in DSH profile settings; credentials live in DSH's credentials service; the pending reset-card record and `model-order.json` live in `$DSH_HOME/dsh-opendesign-connect/`.
+- When the plugin is uninstalled (DSH emits `plugin-manager/operation` with reason `remove` and phase `started`, or disposal finds the plugin absent from the profile's dependencies), it removes the plugin's saved configuration row from the profile patch (including provider and model preferences), both stations' control and runtime key references (including a custom `apiKeyEnv`), the pending reset-card record, the model order cache, and in-memory caches; its model providers are unregistered when the plugin unloads. Normal restarts, disabling, or reloads do not trigger cleanup.
 
 ## Network endpoints
 
@@ -87,6 +89,7 @@ These routes are registered under `/dsh-opendesign-connect/` for the plugin's ow
 | `POST /models-update` | Save model preferences and `modelSource` |
 | `POST /model-toggle` | Enable or disable one model |
 | `POST /models-check` | Test model availability one by one |
+| `POST /model-order` | Remember the model display order for the next visit |
 | `GET/POST /config` | Read or save plugin settings; writes require a same-origin request |
 | `GET /usage` | Read the current station's quota and wallet balance; `region` selects the station, `force=1` refreshes |
 | `GET /reset-cards` | Read available reset cards for the current station |

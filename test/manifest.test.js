@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.7");
+	assert.equal(manifest.version, "0.0.8");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -104,7 +104,7 @@ test("adapter uses the plugin model-info builder", () => {
 	assert.match(adapter, /from "\.\/model-info\.js"/);
 });
 test("plugin has no telemetry and keeps state on the local computer", () => {
-	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "patch-cleanup.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
+	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "model-order.js", "patch-cleanup.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
 	for (const file of libFiles) {
 		const source = read(`lib/${file}`);
 		assert.doesNotMatch(source, /\b(?:telemetry|analytics|sendBeacon|localStorage|sessionStorage|indexedDB)\b|document\.cookie/i, `${file} must not collect telemetry or persist browser data`);
@@ -130,6 +130,8 @@ test("uninstalling the plugin clears OpenDesign credentials and local privacy da
 	}
 	assert.match(index, /clearCredentialRef\(ref\)\.catch\(\(\) => undefined\)/);
 	assert.match(index, /await clearPendingReset\(\)/);
+	assert.match(index, /await clearModelOrder\(\)/);
+	assert.match(index, /import \{ clearModelOrder, orderModelIds, readModelOrder, saveModelOrder \} from "\.\/model-order\.js";/);
 	assert.match(index, /import \{ stripPluginPatchRows \} from "\.\/patch-cleanup\.js";/);
 	assert.match(index, /const clearPluginConfig = \(\) => \{/);
 	assert.match(index, /const text = stripPluginPatchRows\(readFileSync\(patchPath, "utf8"\)\);/);
@@ -153,11 +155,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.0.7", () => {
+test("internal user-agent versions match package version 0.0.8", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.7/, `${file} should advertise version 0.0.7`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.7\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.0\.8/, `${file} should advertise version 0.0.8`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.8\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
@@ -436,7 +438,7 @@ test("card usage panels show plan, wallet, windows and reset cards", () => {
 	assert.match(usageBlock, /key: "payg"[\s\S]{0,700}key: "plan-meta"[\s\S]{0,700}nodes\.push\(\.\.\.quota\.windows\.map/);
 	assert.match(usageBlock, /className: "odgw-row-label odg-plan-meta"[\s\S]{0,520}className: "odgw-when" \}, countdownContent\(t, t\("sw\.resetCardDue"\), due, refreshing\)/);
 	assert.match(panel, /key: "refresh",\s*type: "button",\s*className: "odg-btn odg-btn-compact",\s*onClick: \(\) => \{\s*announceUsageRefreshFor\(region\);\s*\}\s*\}, t\("sw\.refresh"\)/);
-	assert.match(panel, /children\.push\(planRow, usageBlock\(\), resetCardsBlock\(\)\)/);
+	assert.match(panel, /const stack = \[planRow, usageBlock\(\), resetCardsBlock\(\)\]\.filter\(\(node\) => node !== null && node !== undefined\);\s*children\.push\(h\("div", \{ key: "usage-stack", className: "odg-usage-stack" \}, stack\)\);/);
 	assert.match(resetBlock, /className: "odgw-resets"/);
 	assert.match(resetBlock, /className: "odgw-resets-label"/);
 	assert.match(resetBlock, /key: "use"[\s\S]{0,200}className: "odg-btn odg-btn-compact"/);
@@ -452,6 +454,20 @@ test("card usage panels show plan, wallet, windows and reset cards", () => {
 	assert.match(client, /\.odg-usage-head-toggle\{display:flex;align-items:center;gap:8px;margin-left:auto\}/);
 	assert.match(client, /\.odg-usage-plan \.odg-btn-compact,\.odg-station-block \.odgw-resets \.odg-btn-compact\{box-sizing:border-box;width:61\.1px;padding:0;text-align:center\}/);
 	assert.match(client, /\.odgw-head \.odgw-refresh,\.odgw-resets \.odgw-resets-use\{box-sizing:border-box;width:47px;padding-left:0;padding-right:0;text-align:center\}/);
+	assert.match(client, /\.odg-usage-stack\{display:flex;flex-direction:column;gap:6px;min-width:0\}/);
+	assert.match(client, /\.odg-usage-stack \.odg-usage-plan,\.odg-usage-stack \.odgw-row-label,\.odg-usage-stack \.odgw-barline,\.odg-usage-stack \.odgw-resets-line,\.odg-usage-stack \.odg-reset-row\{min-height:20px;align-items:center\}/);
+	assert.match(client, /\.odg-usage-stack \.odgw-resets\{gap:6px;margin-top:0\}/);
+	assert.match(client, /\.odg-usage-stack \.odg-btn-compact\{min-height:20px;height:20px;border-radius:10px\}/);
+	assert.match(client, /\.odg-window\{display:flex;flex-direction:column;gap:6px;min-width:0\}/);
+	assert.match(client, /\.odgw-head\{[^}]*min-height:18px/);
+	assert.match(client, /\.odgw-refresh\{[^}]*height:18px[^}]*line-height:16px/);
+	assert.match(client, /\.odgw-row\{[^}]*gap:4px/);
+	assert.match(client, /\.odgw-row-label\{[^}]*min-height:18px/);
+	assert.match(client, /\.odgw-barline\{[^}]*min-height:18px/);
+	assert.match(client, /\.odgw-resets\{[^}]*margin-top:0/);
+	assert.match(client, /\.odgw-resets-line\{[^}]*min-height:18px/);
+	assert.match(client, /\.odgw-resets-use\{[^}]*height:18px[^}]*line-height:16px/);
+	assert.match(client, /\.odg-reset-row\{[^}]*min-height:18px/);
 });
 
 test("usage shows Coding Plan windows and API wallet together with multiplier labels", () => {
@@ -517,6 +533,7 @@ test("sidebar and settings typography keep only the intended bold text and match
 	assert.match(client, /\.odg-btn\{[^}]*font-size:13px;font-weight:400;line-height:17px/);
 	assert.match(client, /\.odg-cand-name\{font-size:13px;line-height:17px;color:var\(--dsw-alias-label-primary\);font-weight:400/);
 	assert.match(client, /\.odg-btn-compact\{[^}]*font-size:12px;line-height:18px\}/);
+	assert.match(client, /\.odg-model-row-actions \.odg-btn-compact\{min-height:20px;height:20px;padding:0 8px;border-radius:10px\}/);
 });
 
 test("every reset card confirms in a popup and refresh buttons show spinner while loading", () => {
@@ -630,11 +647,19 @@ test("model panels summarize totals below the list and refresh also tests models
 	assert.match(client, /"models\.summaryAvailable": "可用 \{n\} 个模型"/);
 	assert.match(client, /"models\.summaryUnavailable": "不可用 \{n\} 个模型"/);
 	assert.match(client, /"models\.summaryNoResponse": "无响应 \{n\} 个模型"/);
+	assert.match(client, /"models\.selectAvailable": "全选可用"/);
+	assert.match(client, /"models\.selectAll": "全选所有"/);
+	assert.match(client, /"models\.selectNone": "全不选"/);
 	assert.match(models, /const enabledCount = candidates\.filter\(\(row\) => row\.enabled !== false\)\.length;/);
 	assert.match(models, /const entryRefreshRef = react\.useRef\(false\);/);
 	assert.match(models, /if \(!entryRefreshRef\.current\) \{\s*entryRefreshRef\.current = true;\s*let completed = false;\s*void readModels\(\)\.then\(\(\) => \{\s*completed = true;\s*\}\);/);
 	assert.match(models, /const availabilityCounts = \{ available: 0, unavailable: 0, noResponse: 0 \};/);
-	assert.match(models, /children\.push\(h\("div", \{ key: "summary", className: "odg-hint odg-model-summary", "aria-live": "polite" \}, \[[\s\S]{0,900}modelSummarySegment\(t, "total", t\("models\.summaryTotal"\), candidates\.length, refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "enabled", t\("models\.summaryEnabled"\), enabledCount, refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "available", t\("models\.summaryAvailable"\), availabilityCounts\.available, checking \|\| refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "unavailable", t\("models\.summaryUnavailable"\), availabilityCounts\.unavailable, checking \|\| refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "noResponse", t\("models\.summaryNoResponse"\), availabilityCounts\.noResponse, checking \|\| refreshing\)/);
+	assert.match(models, /children\.push\(h\("div", \{ key: "summary", className: "odg-model-summary-row" \}, \[/);
+	assert.match(models, /h\("div", \{ key: "text", className: "odg-hint odg-model-summary", "aria-live": "polite" \}, \[[\s\S]{0,900}modelSummarySegment\(t, "total", t\("models\.summaryTotal"\), candidates\.length, refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "enabled", t\("models\.summaryEnabled"\), enabledCount, refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "available", t\("models\.summaryAvailable"\), availabilityCounts\.available, checking \|\| refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "unavailable", t\("models\.summaryUnavailable"\), availabilityCounts\.unavailable, checking \|\| refreshing\),[\s\S]{0,220}modelSummarySegment\(t, "noResponse", t\("models\.summaryNoResponse"\), availabilityCounts\.noResponse, checking \|\| refreshing\)/);
+	assert.match(models, /h\("button", \{\s*key: "select",\s*type: "button",\s*className: "odg-btn odg-btn-compact",\s*disabled: selecting \|\| refreshing \|\| checking,\s*onClick: \(\) => \{ void selectModels\(\); \}\s*\}, selectLabel\)/);
+	assert.match(models, /const orderedCandidates = orderedModelCandidates\(candidates, checkResults, duplicateFamilyIds\);/);
+	assert.match(models, /const selectMode = modelSelectionMode\(candidates, checkResults\);/);
+	assert.match(models, /const selectModels = async \(\) => \{[\s\S]{0,1500}await runModelWrite\(API\.updateModels, \{ region, models: preferences \}\);/);
 	assert.match(models, /const readModels = async \(\) => \{[\s\S]{0,900}await runAvailabilityCheck\(\);[\s\S]{0,160}setRefreshing\(false\);/);
 	assert.match(models, /const readModels = async \(\) => \{[\s\S]{0,220}setRefreshing\(true\);[\s\S]{0,180}setCheckResults\(\{\}\);/);
 	assert.match(models, /const checkResult = refreshing \? null : checkResults\[row\.id\];/);
@@ -643,9 +668,35 @@ test("model panels summarize totals below the list and refresh also tests models
 	assert.match(models, /disabled: refreshing \|\| checking,/);
 	assert.match(models, /const listed = currentInfo !== null && Array\.isArray\(currentInfo\.candidates\) \? currentInfo\.candidates : \[\];/);
 	assert.match(client, /\.odg-hint\{margin:0;font-size:12px;line-height:18px/);
-	assert.match(client, /\.odg-model-summary\{min-width:0\}/);
+	assert.match(client, /\.odg-model-summary-row\{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0\}/);
+	assert.match(client, /\.odg-model-summary\{flex:1 1 auto;min-width:0\}/);
+	assert.match(client, /\.odg-model-summary-row>\.odg-btn\{box-sizing:border-box;flex:none;width:82px;padding:0;text-align:center;white-space:nowrap\}/);
+	assert.match(client, /\.odg-model-summary-row>\.odg-btn,\.odg-usage-stack \.odg-btn-compact\{min-height:20px;height:20px;border-radius:10px\}/);
+	assert.match(client, /\.odg-usage-plan \.odg-btn-compact,\.odg-station-block \.odgw-resets \.odg-btn-compact\{box-sizing:border-box;width:61\.1px;padding:0;text-align:center\}/);
 	assert.match(client, /\.odg-model-summary-item\{white-space:nowrap\}/);
 	assert.match(client, /function modelSummarySegment\(t, key, template, count, loading\) \{[\s\S]{0,680}className: "odgw-spinner"/);
+	assert.match(client, /\.odg-list\{[^}]*max-height:440px[^}]*overflow-y:auto/);
+	assert.match(client, /\.odg-model-item\{[^}]*height:34px[^}]*box-sizing:border-box\}/);
+	assert.match(client, /\.odg-model-row\{[^}]*height:30px[^}]*box-sizing:border-box\}/);
+});
+
+test("model display order persists between visits and updates after availability checks", () => {
+	const client = read("lib/client.js");
+	const index = read("lib/index.js");
+	assert.match(client, /order: "\/dsh-opendesign-connect\/model-order"/);
+	assert.match(client, /const persistModelOrder = \(rows\) => \{[\s\S]{0,500}requestJson\(API\.order,[\s\S]{0,260}body: JSON\.stringify\(\{ region, order \}\)[\s\S]{0,160}\}\)\.catch\(\(\) => undefined\);/);
+	assert.match(client, /persistModelOrder\(orderedModelCandidates\(listed, next, duplicateModelFamilyIds\(listed\)\)\);/);
+	assert.match(index, /const orderedCandidateIds = orderModelIds\(candidateIds, await readModelOrder\(region\)\);/);
+	assert.match(index, /candidates: orderedCandidateIds\.map\(\(id\) => modelRow\(id, configuredById\.get\(id\), config, region, entry\.catalog\)\),/);
+	assert.match(index, /path: "\/dsh-opendesign-connect\/model-order"/);
+	assert.match(index, /const order = await saveModelOrder\(region, body\.order\);/);
+});
+
+test("model writes reuse the cached catalog when every id is already stored", () => {
+	const index = read("lib/index.js");
+	assert.match(index, /const catalogForWrite = async \(config, region, needsLiveCatalog\) => \{/);
+	assert.match(index, /const entry = await catalogForWrite\(config, region, items\.some\(\(item\) => !existingIds\.has\(item\.id\)\)\);/);
+	assert.match(index, /const entry = await catalogForWrite\(config, region, !existingIds\.has\(id\)\);/);
 });
 
 test("models-check probes every model in the displayed list, including disabled models", () => {

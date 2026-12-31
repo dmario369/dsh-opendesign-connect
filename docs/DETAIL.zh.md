@@ -36,8 +36,10 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
   - 国内站公开套餐 `https://api.opendesign.cn/api/v1/public/cn/go-plans`
   - 国内站 API 钱包价格 `https://api.opendesign.cn/api/v1/public/model-prices`
 - 网关决定模型是否存在以及上下文、输出上限、输入模态、推理能力等能力信息；定价目录补充名称、模型类型与套餐可用性；媒体模型会记录在目录中，但不进入聊天模型选择器。
-- 每个站点独立保存模型偏好（国际站 `models`，国内站 `cnModels`），包括启用状态、推理等级 `selectedEfforts` 等字段。`modelSource` 为 `catalog` 时默认提供全部实时模型；为 `selected` 时只提供已保存列表中的模型。
+- 每个站点独立保存模型偏好（国际站 `models`，国内站 `cnModels`），包括启用状态、推理等级 `selectedEfforts` 等字段。`modelSource` 为 `catalog` 时提供全部实时模型；为 `selected` 时只提供已保存列表中已启用的模型。首次使用的默认值为 `selected` 且模型列表为空，因此初始不会启用任何模型。
 - 模型可用性测试可逐个检测模型（包括当前停用的模型），显示可用、不可用或无响应。模型调用使用配置中的重试次数、请求超时与流式超时。
+- 刷新完成可用性检测后，模型列表按“可用 → 无响应 → 不可用”排序，同组内按模型名称字母排序；汇总行提供按钮，按“全选可用 → 全选所有 → 全不选”循环切换。
+- 每个站点最近一次的模型顺序缓存在 `$DSH_HOME/dsh-opendesign-connect/model-order.json`；下次进入先按该顺序显示，待新的可用性结果返回后，如模型或可用性标签有变化再重新排序。
 - 倍率显示：API 钱包倍率优先读取实时模型或定价目录中的 `multiplier`；国内站从 `model-prices` 的 `apiWalletRate.multiplier` 读取；国际站从 `plans.json` 的 `creditMultiplier` 读取；没有倍率时不显示倍率标签。
 
 ## 额度与用量
@@ -67,8 +69,8 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
 
 - 插件不包含遥测、埋点、统计或浏览器本地存储代码（不使用 `localStorage`、`sessionStorage`、`indexedDB` 或 Cookie）。
 - 所有网络请求仅发往 OpenDesign 官方站点与本地 DSH 地址。
-- 设置与模型偏好保存在 DSH profile 设置中；凭据保存在 DSH credentials 服务中；待处理重置卡记录保存在上述本机文件中。
-- 卸载插件时（DSH 触发 `plugin-manager/operation` 的 `remove` 且阶段为 `started`，或插件销毁时检测到本插件不在 profile 的依赖列表中），自动移除 profile 补丁中本插件保存的配置行（包括供应商与模型偏好）、两站控制密钥与推理密钥引用（含自定义 `apiKeyEnv`）、待处理重置卡记录以及内存缓存；插件的模型供应商随插件卸载自动注销。普通重启、停用或重载不会触发清理。
+- 设置与模型偏好保存在 DSH profile 设置中；凭据保存在 DSH credentials 服务中；待处理重置卡记录与 `model-order.json` 保存在 `$DSH_HOME/dsh-opendesign-connect/` 本机目录中。
+- 卸载插件时（DSH 触发 `plugin-manager/operation` 的 `remove` 且阶段为 `started`，或插件销毁时检测到本插件不在 profile 的依赖列表中），自动移除 profile 补丁中本插件保存的配置行（包括供应商与模型偏好）、两站控制密钥与推理密钥引用（含自定义 `apiKeyEnv`）、待处理重置卡记录、模型顺序缓存以及内存缓存；插件的模型供应商随插件卸载自动注销。普通重启、停用或重载不会触发清理。
 
 ## 网络端点
 
@@ -87,6 +89,7 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
 | `POST /models-update` | 保存模型偏好与 `modelSource` |
 | `POST /model-toggle` | 启用或停用单个模型 |
 | `POST /models-check` | 逐个测试模型可用性 |
+| `POST /model-order` | 记录模型显示顺序，供下次进入时恢复 |
 | `GET/POST /config` | 读取或保存插件设置；写操作校验同源请求 |
 | `GET /usage` | 读取当前站点额度与钱包余额，`region` 指定站点，`force=1` 强制刷新 |
 | `GET /reset-cards` | 读取当前站点可用重置卡 |
