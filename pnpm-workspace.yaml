@@ -1,0 +1,3 @@
+autoInstallPeers: false
+minimumReleaseAgeExclude:
+  - '@yumusb/dsh-plugin-kit@0.4.0'

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenDesign Connect",
+    "description": "一键接入OpenDesign国内站与国际站，自动识别余额与订阅，支持模型管理，支持查看账户额度与用量",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

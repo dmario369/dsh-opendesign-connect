@@ -1,0 +1,882 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@yumusb/dsh-plugin-kit':
+        specifier: ^0.4.0
+        version: 0.4.0(ws@8.23.4)
+
+packages:
+
+  '@anthropic-ai/sdk@0.123.0':
+    resolution: {integrity: sha1-wRux8Zdqg7bL7OPcygxQ9P5saYU=, tarball: http://r.npm.sankuai.com/@anthropic-ai/sdk/download/@anthropic-ai/sdk-0.123.0.tgz}
+    hasBin: true
+    peerDependencies:
+      zod: ^3.25.0 || ^4.0.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
+  '@aws-crypto/sha256-browser@5.2.0':
+    resolution: {integrity: sha1-FTiV7x26b5/OOK9VDg71iYjrZJ4=, tarball: http://r.npm.sankuai.com/@aws-crypto/sha256-browser/download/@aws-crypto/sha256-browser-5.2.0.tgz}
+
+  '@aws-crypto/sha256-js@5.2.0':
+    resolution: {integrity: sha1-xP23c/2+2aZk/BqVck4gbPOGAEI=, tarball: http://r.npm.sankuai.com/@aws-crypto/sha256-js/download/@aws-crypto/sha256-js-5.2.0.tgz}
+    engines: {node: '>=16.0.0'}
+
+  '@aws-crypto/supports-web-crypto@5.2.0':
+    resolution: {integrity: sha1-oeOZrykmm+COaVEJqhXaCge1tfs=, tarball: http://r.npm.sankuai.com/@aws-crypto/supports-web-crypto/download/@aws-crypto/supports-web-crypto-5.2.0.tgz}
+
+  '@aws-crypto/util@5.2.0':
+    resolution: {integrity: sha1-cShMnP/nkn3a2seTwU8UiG04dto=, tarball: http://r.npm.sankuai.com/@aws-crypto/util/download/@aws-crypto/util-5.2.0.tgz}
+
+  '@aws-sdk/client-bedrock-runtime@3.1048.0':
+    resolution: {integrity: sha1-P5XN1OanVEOF7alNsv0t90Xntp4=, tarball: http://r.npm.sankuai.com/@aws-sdk/client-bedrock-runtime/download/@aws-sdk/client-bedrock-runtime-3.1048.0.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/core@3.982.2':
+    resolution: {integrity: sha1-1Mlc6GvWARJ4/6T/PGPyPkvSsSw=, tarball: http://r.npm.sankuai.com/@aws-sdk/core/download/@aws-sdk/core-3.982.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-env@3.972.91':
+    resolution: {integrity: sha1-gvGRgzgiOtJesq3hJGgAtCK9qXM=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-env/download/@aws-sdk/credential-provider-env-3.972.91.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-http@3.973.2':
+    resolution: {integrity: sha1-HXFO4PmKgeR9BniqBt2aB2thsUE=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-http/download/@aws-sdk/credential-provider-http-3.973.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-ini@3.974.2':
+    resolution: {integrity: sha1-Ofqk0ATEAtUWLnHsBE9L0zUgyeE=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-ini/download/@aws-sdk/credential-provider-ini-3.974.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-login@3.973.2':
+    resolution: {integrity: sha1-P3Sxykf+jZxQtCkir0C57rVgvEE=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-login/download/@aws-sdk/credential-provider-login-3.973.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-node@3.973.2':
+    resolution: {integrity: sha1-q1yNbwFMqyKB6B/iIuD46/oKQ00=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-node/download/@aws-sdk/credential-provider-node-3.973.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-process@3.972.91':
+    resolution: {integrity: sha1-TqP/Jb1ZHlHPgndufROHFzJjYWQ=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-process/download/@aws-sdk/credential-provider-process-3.972.91.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-sso@3.974.2':
+    resolution: {integrity: sha1-XqbYbTjYmWLIQS1QvmhKHr1zFbg=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-sso/download/@aws-sdk/credential-provider-sso-3.974.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/credential-provider-web-identity@3.973.2':
+    resolution: {integrity: sha1-uThZFjsDE6D0zWOgYiqjPRmLeYI=, tarball: http://r.npm.sankuai.com/@aws-sdk/credential-provider-web-identity/download/@aws-sdk/credential-provider-web-identity-3.973.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/eventstream-handler-node@3.972.46':
+    resolution: {integrity: sha1-DvAMimh2RRe0IwuRjahjpkXzGiE=, tarball: http://r.npm.sankuai.com/@aws-sdk/eventstream-handler-node/download/@aws-sdk/eventstream-handler-node-3.972.46.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/middleware-eventstream@3.972.42':
+    resolution: {integrity: sha1-1Hxr1QOkIyHv8UVyQRUQKddNdKk=, tarball: http://r.npm.sankuai.com/@aws-sdk/middleware-eventstream/download/@aws-sdk/middleware-eventstream-3.972.42.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/middleware-websocket@3.972.73':
+    resolution: {integrity: sha1-PNH9G3OJgC50QIMrhx+XdmDFK4E=, tarball: http://r.npm.sankuai.com/@aws-sdk/middleware-websocket/download/@aws-sdk/middleware-websocket-3.972.73.tgz}
+    engines: {node: '>= 14.0.0'}
+
+  '@aws-sdk/nested-clients@3.998.10':
+    resolution: {integrity: sha1-uMsmgKessU9DRdn2neCzRmXJeOg=, tarball: http://r.npm.sankuai.com/@aws-sdk/nested-clients/download/@aws-sdk/nested-clients-3.998.10.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/signature-v4-multi-region@3.996.53':
+    resolution: {integrity: sha1-8sQeC/EK2/JycQJK5DhixjVXgKw=, tarball: http://r.npm.sankuai.com/@aws-sdk/signature-v4-multi-region/download/@aws-sdk/signature-v4-multi-region-3.996.53.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/token-providers@3.1048.0':
+    resolution: {integrity: sha1-10TeVgT8r6M4m7n/iaqlxINtuI8=, tarball: http://r.npm.sankuai.com/@aws-sdk/token-providers/download/@aws-sdk/token-providers-3.1048.0.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/token-providers@3.1197.0':
+    resolution: {integrity: sha1-gZMxOqMFdcocFzPz1cAdt2f5XzU=, tarball: http://r.npm.sankuai.com/@aws-sdk/token-providers/download/@aws-sdk/token-providers-3.1197.0.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/types@3.975.2':
+    resolution: {integrity: sha1-EEBotzwJreDEL+T4Qttf9F187m0=, tarball: http://r.npm.sankuai.com/@aws-sdk/types/download/@aws-sdk/types-3.975.2.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/util-locate-window@3.965.10':
+    resolution: {integrity: sha1-RVh09lFkbXzlq6R0gwyHHMbrCyg=, tarball: http://r.npm.sankuai.com/@aws-sdk/util-locate-window/download/@aws-sdk/util-locate-window-3.965.10.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/xml-builder@3.972.45':
+    resolution: {integrity: sha1-nS5LdFx6ntojHMzU2fDjiY1Gj7U=, tarball: http://r.npm.sankuai.com/@aws-sdk/xml-builder/download/@aws-sdk/xml-builder-3.972.45.tgz}
+    engines: {node: '>=20.0.0'}
+
+  '@aws/lambda-invoke-store@0.3.0':
+    resolution: {integrity: sha1-cIgC2Yf44XvfSvTeEDFmDOHN1l8=, tarball: http://r.npm.sankuai.com/@aws/lambda-invoke-store/download/@aws/lambda-invoke-store-0.3.0.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha1-dsZsNmPt6L3VcIGYAAelk494Mxw=, tarball: http://r.npm.sankuai.com/@babel/runtime/download/@babel/runtime-7.29.20.tgz}
+    engines: {node: '>=6.9.0'}
+
+  '@earendil-works/pi-ai@0.85.1':
+    resolution: {integrity: sha1-P1cmAywwFJ9gYKOurLeUNsc4ejc=, tarball: http://r.npm.sankuai.com/@earendil-works/pi-ai/download/@earendil-works/pi-ai-0.85.1.tgz}
+    engines: {node: '>=22.19.0'}
+    hasBin: true
+
+  '@earendil-works/pi-telemetry@0.85.1':
+    resolution: {integrity: sha1-tNvpFV//iu2z/3UuepVLnHIB3fE=, tarball: http://r.npm.sankuai.com/@earendil-works/pi-telemetry/download/@earendil-works/pi-telemetry-0.85.1.tgz}
+    engines: {node: '>=22.19.0'}
+
+  '@google/genai@1.52.0':
+    resolution: {integrity: sha1-DcJUS1rJO9q/0xNILZpcEmI8vHo=, tarball: http://r.npm.sankuai.com/@google/genai/download/@google/genai-1.52.0.tgz}
+    engines: {node: '>=20.0.0'}
+    peerDependencies:
+      '@modelcontextprotocol/sdk': ^1.25.2
+    peerDependenciesMeta:
+      '@modelcontextprotocol/sdk':
+        optional: true
+
+  '@protobufjs/aspromise@1.1.2':
+    resolution: {integrity: sha1-m4sMxmPWaafY9vXQiToU00jzD78=, tarball: http://r.npm.sankuai.com/@protobufjs/aspromise/download/@protobufjs/aspromise-1.1.2.tgz}
+
+  '@protobufjs/base64@1.1.2':
+    resolution: {integrity: sha1-TIVzDlm5ofHzSQR9vyQpYDS7JzU=, tarball: http://r.npm.sankuai.com/@protobufjs/base64/download/@protobufjs/base64-1.1.2.tgz}
+
+  '@protobufjs/codegen@2.0.5':
+    resolution: {integrity: sha1-2TFa188/MKrHC9o8BoRD3G8UNlk=, tarball: http://r.npm.sankuai.com/@protobufjs/codegen/download/@protobufjs/codegen-2.0.5.tgz}
+
+  '@protobufjs/eventemitter@1.1.1':
+    resolution: {integrity: sha1-1RLLJsCuAmCR7iwRZ/G+b69chCo=, tarball: http://r.npm.sankuai.com/@protobufjs/eventemitter/download/@protobufjs/eventemitter-1.1.1.tgz}
+
+  '@protobufjs/fetch@1.1.1':
+    resolution: {integrity: sha1-TW/ADI+2QBalyBtGnVSQRjUPEGU=, tarball: http://r.npm.sankuai.com/@protobufjs/fetch/download/@protobufjs/fetch-1.1.1.tgz}
+
+  '@protobufjs/float@1.0.2':
+    resolution: {integrity: sha1-Xp4avctz/Ap8uLKR33jIy9l7h9E=, tarball: http://r.npm.sankuai.com/@protobufjs/float/download/@protobufjs/float-1.0.2.tgz}
+
+  '@protobufjs/path@1.1.2':
+    resolution: {integrity: sha1-bMKyDFya1q0NzP0hynZz2Nf79o0=, tarball: http://r.npm.sankuai.com/@protobufjs/path/download/@protobufjs/path-1.1.2.tgz}
+
+  '@protobufjs/pool@1.1.0':
+    resolution: {integrity: sha1-Cf0V8tbTq/qbZbw2ZQbWrXhG/1Q=, tarball: http://r.npm.sankuai.com/@protobufjs/pool/download/@protobufjs/pool-1.1.0.tgz}
+
+  '@protobufjs/utf8@1.1.2':
+    resolution: {integrity: sha1-eNR2Mz2F1bHHkuJXvKdLoIDaSaQ=, tarball: http://r.npm.sankuai.com/@protobufjs/utf8/download/@protobufjs/utf8-1.1.2.tgz}
+
+  '@smithy/core@3.43.3':
+    resolution: {integrity: sha1-as9oeFeOiZjPbz6IqdBtMRQnTls=, tarball: http://r.npm.sankuai.com/@smithy/core/download/@smithy/core-3.43.3.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/credential-provider-imds@4.6.0':
+    resolution: {integrity: sha1-R9uMzcMvhz+Qu7R3+JdteJ/KKEE=, tarball: http://r.npm.sankuai.com/@smithy/credential-provider-imds/download/@smithy/credential-provider-imds-4.6.0.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/fetch-http-handler@5.8.1':
+    resolution: {integrity: sha1-lmeQg7MXSjYo6sjOsRiOaoqogv8=, tarball: http://r.npm.sankuai.com/@smithy/fetch-http-handler/download/@smithy/fetch-http-handler-5.8.1.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/is-array-buffer@2.2.0':
+    resolution: {integrity: sha1-+E8Nn5o2YBqcqTgWiL0bcm/TkRE=, tarball: http://r.npm.sankuai.com/@smithy/is-array-buffer/download/@smithy/is-array-buffer-2.2.0.tgz}
+    engines: {node: '>=14.0.0'}
+
+  '@smithy/node-http-handler@4.14.2':
+    resolution: {integrity: sha1-s7RO0zrziDIvE6H9SGlNH51JBQc=, tarball: http://r.npm.sankuai.com/@smithy/node-http-handler/download/@smithy/node-http-handler-4.14.2.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/node-http-handler@4.7.3':
+    resolution: {integrity: sha1-69+q1i/k5b3hmCRJD59ZDURrdGo=, tarball: http://r.npm.sankuai.com/@smithy/node-http-handler/download/@smithy/node-http-handler-4.7.3.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/signature-v4@5.7.6':
+    resolution: {integrity: sha1-VP63GcUkYperXZf4oFLzaTmBNWA=, tarball: http://r.npm.sankuai.com/@smithy/signature-v4/download/@smithy/signature-v4-5.7.6.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/types@4.21.0':
+    resolution: {integrity: sha1-OZYLvm0wqj1CdS/NdBv1suEvDDw=, tarball: http://r.npm.sankuai.com/@smithy/types/download/@smithy/types-4.21.0.tgz}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/util-buffer-from@2.2.0':
+    resolution: {integrity: sha1-b8iFhRZexz+GgdQm2W3l1AICHks=, tarball: http://r.npm.sankuai.com/@smithy/util-buffer-from/download/@smithy/util-buffer-from-2.2.0.tgz}
+    engines: {node: '>=14.0.0'}
+
+  '@smithy/util-utf8@2.3.0':
+    resolution: {integrity: sha1-3ZbXZANjJZkkohQxPDzxbn3TKcU=, tarball: http://r.npm.sankuai.com/@smithy/util-utf8/download/@smithy/util-utf8-2.3.0.tgz}
+    engines: {node: '>=14.0.0'}
+
+  '@types/node@26.6.12':
+    resolution: {integrity: sha1-lV3KQt7AvqKmiY4P3FL0AXHMq6w=, tarball: http://r.npm.sankuai.com/@types/node/download/@types/node-26.6.12.tgz}
+
+  '@types/retry@0.12.0':
+    resolution: {integrity: sha1-KzXsz87n04zXKtmSMvvVi/+zyE0=, tarball: http://r.npm.sankuai.com/@types/retry/download/@types/retry-0.12.0.tgz}
+
+  '@yumusb/dsh-plugin-kit@0.4.0':
+    resolution: {integrity: sha512-2SKJwDeVs2nFEcstWlqqO+pGdutf40kPAHhxHznwKHtGvvQb/YZ/PzRGI08roKBjOWp6V9qQ+bbrxKy8MuVv1A==, tarball: https://registry.npmjs.org/@yumusb/dsh-plugin-kit/-/dsh-plugin-kit-0.4.0.tgz}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@deepseek-ai/dsh-credentials': '>=0.1.0-rc.8 <0.5.0-0'
+      '@deepseek-ai/dsh-launch-environment': '>=0.1.0-rc.8 <0.5.0-0'
+      '@deepseek-ai/dsh-llm': '>=0.1.0-rc.8 <0.5.0-0'
+    peerDependenciesMeta:
+      '@deepseek-ai/dsh-credentials':
+        optional: true
+      '@deepseek-ai/dsh-launch-environment':
+        optional: true
+      '@deepseek-ai/dsh-llm':
+        optional: true
+
+  agent-base@7.1.4:
+    resolution: {integrity: sha1-48121MVI7oldPD/Y3B9sW5Ay56g=, tarball: http://r.npm.sankuai.com/agent-base/download/agent-base-7.1.4.tgz}
+    engines: {node: '>= 14'}
+
+  base64-js@1.5.1:
+    resolution: {integrity: sha1-GxtEAWClv3rUC2UPCVljSBkDkwo=, tarball: http://r.npm.sankuai.com/base64-js/download/base64-js-1.5.1.tgz}
+
+  bignumber.js@9.3.1:
+    resolution: {integrity: sha1-dZxard8v/cTxVPe0k+HIdw+IxNc=, tarball: http://r.npm.sankuai.com/bignumber.js/download/bignumber.js-9.3.1.tgz}
+
+  bowser@2.15.1:
+    resolution: {integrity: sha1-SeI2CmP/AGGDyV2ES8qkIZihn0c=, tarball: http://r.npm.sankuai.com/bowser/download/bowser-2.15.1.tgz}
+
+  buffer-equal-constant-time@1.0.1:
+    resolution: {integrity: sha1-+OcRMvf/5uAaXJaXpMbz5I1cyBk=, tarball: http://r.npm.sankuai.com/buffer-equal-constant-time/download/buffer-equal-constant-time-1.0.1.tgz}
+
+  data-uri-to-buffer@4.0.1:
+    resolution: {integrity: sha1-2P6ysogeak9YwuCKz9Dig04mIi4=, tarball: http://r.npm.sankuai.com/data-uri-to-buffer/download/data-uri-to-buffer-4.0.1.tgz}
+    engines: {node: '>= 12'}
+
+  debug@4.4.3:
+    resolution: {integrity: sha1-xq5DLZvZZiWC/OCHCbA4xY6ePWo=, tarball: http://r.npm.sankuai.com/debug/download/debug-4.4.3.tgz}
+    engines: {node: '>=6.0'}
+    peerDependencies:
+      supports-color: '*'
+    peerDependenciesMeta:
+      supports-color:
+        optional: true
+
+  ecdsa-sig-formatter@1.0.11:
+    resolution: {integrity: sha1-rg8PothQRe8UqBfao86azQSJ5b8=, tarball: http://r.npm.sankuai.com/ecdsa-sig-formatter/download/ecdsa-sig-formatter-1.0.11.tgz}
+
+  extend@3.0.2:
+    resolution: {integrity: sha1-+LETa0Bx+9jrFAr/hYsQGewpFfo=, tarball: http://r.npm.sankuai.com/extend/download/extend-3.0.2.tgz}
+
+  fetch-blob@3.2.0:
+    resolution: {integrity: sha1-8JuNS71Frcbwwgt+eH55PjCdzOk=, tarball: http://r.npm.sankuai.com/fetch-blob/download/fetch-blob-3.2.0.tgz}
+    engines: {node: ^12.20 || >= 14.13}
+
+  formdata-polyfill@4.0.10:
+    resolution: {integrity: sha1-JIB8McnUAuACqz2McgFEzriEhCM=, tarball: http://r.npm.sankuai.com/formdata-polyfill/download/formdata-polyfill-4.0.10.tgz}
+    engines: {node: '>=12.20.0'}
+
+  gaxios@7.3.1:
+    resolution: {integrity: sha1-smIj2wWFbfpeI5PqN2q60A5HnGI=, tarball: http://r.npm.sankuai.com/gaxios/download/gaxios-7.3.1.tgz}
+    engines: {node: '>=18'}
+
+  gcp-metadata@8.1.2:
+    resolution: {integrity: sha1-5i4zc930H8cnzMMcVcaHt5i+6Jg=, tarball: http://r.npm.sankuai.com/gcp-metadata/download/gcp-metadata-8.1.2.tgz}
+    engines: {node: '>=18'}
+
+  google-auth-library@10.9.1:
+    resolution: {integrity: sha1-r5hSoyimB36P++d2aBtMqUIKFxQ=, tarball: http://r.npm.sankuai.com/google-auth-library/download/google-auth-library-10.9.1.tgz}
+    engines: {node: '>=18'}
+
+  google-logging-utils@1.1.3:
+    resolution: {integrity: sha1-F7cfH5XSZtLd01a48AF4Qz8EGxc=, tarball: http://r.npm.sankuai.com/google-logging-utils/download/google-logging-utils-1.1.3.tgz}
+    engines: {node: '>=14'}
+
+  http-proxy-agent@7.0.2:
+    resolution: {integrity: sha1-mosfJGhmwChQlIZYX2K48sGMJw4=, tarball: http://r.npm.sankuai.com/http-proxy-agent/download/http-proxy-agent-7.0.2.tgz}
+    engines: {node: '>= 14'}
+
+  https-proxy-agent@7.0.6:
+    resolution: {integrity: sha1-2o3+rH2hMLBcK6S1nJts1mYRprk=, tarball: http://r.npm.sankuai.com/https-proxy-agent/download/https-proxy-agent-7.0.6.tgz}
+    engines: {node: '>= 14'}
+
+  json-bigint@1.0.0:
+    resolution: {integrity: sha1-rlR4I6wMrYOYZn+M2e9HMPWwH/E=, tarball: http://r.npm.sankuai.com/json-bigint/download/json-bigint-1.0.0.tgz}
+
+  json-schema-to-ts@3.1.1:
+    resolution: {integrity: sha1-gfOsr1o0c2SS9vX1GHDvns4cqFM=, tarball: http://r.npm.sankuai.com/json-schema-to-ts/download/json-schema-to-ts-3.1.1.tgz}
+    engines: {node: '>=16'}
+
+  jwa@2.0.1:
+    resolution: {integrity: sha1-v4F20a0M1y4PP1gzhZWhPhELyAQ=, tarball: http://r.npm.sankuai.com/jwa/download/jwa-2.0.1.tgz}
+
+  jws@4.0.1:
+    resolution: {integrity: sha1-B+3Bvo+sIOZ3soPs4mFJi9OPBpA=, tarball: http://r.npm.sankuai.com/jws/download/jws-4.0.1.tgz}
+
+  long@5.3.2:
+    resolution: {integrity: sha1-HYRGMJWZkmLX17f4v9SozFUWf4M=, tarball: http://r.npm.sankuai.com/long/download/long-5.3.2.tgz}
+
+  ms@2.1.3:
+    resolution: {integrity: sha1-V0yBOM4dK1hh8LRFedut1gxmFbI=, tarball: http://r.npm.sankuai.com/ms/download/ms-2.1.3.tgz}
+
+  node-domexception@1.0.0:
+    resolution: {integrity: sha1-aIjbRqH3HAt2s/dVUBa2P+ZHZuU=, tarball: http://r.npm.sankuai.com/node-domexception/download/node-domexception-1.0.0.tgz}
+    engines: {node: '>=10.5.0'}
+    deprecated: Use your platform's native DOMException instead
+
+  node-fetch@3.3.2:
+    resolution: {integrity: sha1-0eiJus33M7T/OyskPrehKGagt4s=, tarball: http://r.npm.sankuai.com/node-fetch/download/node-fetch-3.3.2.tgz}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+
+  openai@6.40.0:
+    resolution: {integrity: sha1-bb4ETPBTepHgp5SYePhW6QM4avw=, tarball: http://r.npm.sankuai.com/openai/download/openai-6.40.0.tgz}
+    peerDependencies:
+      ws: ^8.18.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      ws:
+        optional: true
+      zod:
+        optional: true
+
+  p-retry@4.6.2:
+    resolution: {integrity: sha1-m6rnGEBX7dThcjHO4EJkEG4JKhY=, tarball: http://r.npm.sankuai.com/p-retry/download/p-retry-4.6.2.tgz}
+    engines: {node: '>=8'}
+
+  partial-json@0.1.7:
+    resolution: {integrity: sha1-tzWonts+JfIxo8TK6q5x3J9XhgU=, tarball: http://r.npm.sankuai.com/partial-json/download/partial-json-0.1.7.tgz}
+
+  protobufjs@7.6.6:
+    resolution: {integrity: sha1-ejkj6OMrDuL/aJ+O7W5FXAkKxn4=, tarball: http://r.npm.sankuai.com/protobufjs/download/protobufjs-7.6.6.tgz}
+    engines: {node: '>=12.0.0'}
+
+  retry@0.13.1:
+    resolution: {integrity: sha1-GFsVh6z2eRnWOzVzSeA1N7JIRlg=, tarball: http://r.npm.sankuai.com/retry/download/retry-0.13.1.tgz}
+    engines: {node: '>= 4'}
+
+  safe-buffer@5.2.1:
+    resolution: {integrity: sha1-Hq+fqb2x/dTsdfWPnNtOa3gn7sY=, tarball: http://r.npm.sankuai.com/safe-buffer/download/safe-buffer-5.2.1.tgz}
+
+  standardwebhooks@1.4.2:
+    resolution: {integrity: sha1-2Mjw/942mjk5ftC/0KhHz1X5NJ0=, tarball: http://r.npm.sankuai.com/standardwebhooks/download/standardwebhooks-1.4.2.tgz}
+
+  ts-algebra@2.0.0:
+    resolution: {integrity: sha1-Tj4JU4ePJlGPzn9rsRUGSmU4i3o=, tarball: http://r.npm.sankuai.com/ts-algebra/download/ts-algebra-2.0.0.tgz}
+
+  tslib@2.9.1:
+    resolution: {integrity: sha1-iYYhO6Lxfzi6OafEPQ5WWpE0/18=, tarball: http://r.npm.sankuai.com/tslib/download/tslib-2.9.1.tgz}
+
+  typebox@1.3.7:
+    resolution: {integrity: sha1-IfAKYPBxLtQ4rWHAZlq8oE1yuyQ=, tarball: http://r.npm.sankuai.com/typebox/download/typebox-1.3.7.tgz}
+
+  undici-types@8.9.0:
+    resolution: {integrity: sha1-4kDZfItdheU0fOc9JYZceQbB7J8=, tarball: http://r.npm.sankuai.com/undici-types/download/undici-types-8.9.0.tgz}
+
+  web-streams-polyfill@3.3.3:
+    resolution: {integrity: sha1-IHO5Gi/bH7+9QB594KyfghTOy0s=, tarball: http://r.npm.sankuai.com/web-streams-polyfill/download/web-streams-polyfill-3.3.3.tgz}
+    engines: {node: '>= 8'}
+
+  ws@8.23.4:
+    resolution: {integrity: sha1-uUHEv9uMPCOItSIRWzHeYESsxzQ=, tarball: http://r.npm.sankuai.com/ws/download/ws-8.23.4.tgz}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
+snapshots:
+
+  '@anthropic-ai/sdk@0.123.0':
+    dependencies:
+      json-schema-to-ts: 3.1.1
+      standardwebhooks: 1.4.2
+
+  '@aws-crypto/sha256-browser@5.2.0':
+    dependencies:
+      '@aws-crypto/sha256-js': 5.2.0
+      '@aws-crypto/supports-web-crypto': 5.2.0
+      '@aws-crypto/util': 5.2.0
+      '@aws-sdk/types': 3.975.2
+      '@aws-sdk/util-locate-window': 3.965.10
+      '@smithy/util-utf8': 2.3.0
+      tslib: 2.9.1
+
+  '@aws-crypto/sha256-js@5.2.0':
+    dependencies:
+      '@aws-crypto/util': 5.2.0
+      '@aws-sdk/types': 3.975.2
+      tslib: 2.9.1
+
+  '@aws-crypto/supports-web-crypto@5.2.0':
+    dependencies:
+      tslib: 2.9.1
+
+  '@aws-crypto/util@5.2.0':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@smithy/util-utf8': 2.3.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-bedrock-runtime@3.1048.0':
+    dependencies:
+      '@aws-crypto/sha256-browser': 5.2.0
+      '@aws-crypto/sha256-js': 5.2.0
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-node': 3.973.2
+      '@aws-sdk/eventstream-handler-node': 3.972.46
+      '@aws-sdk/middleware-eventstream': 3.972.42
+      '@aws-sdk/middleware-websocket': 3.972.73
+      '@aws-sdk/token-providers': 3.1048.0
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.7.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/core@3.982.2':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@aws-sdk/xml-builder': 3.972.45
+      '@aws/lambda-invoke-store': 0.3.0
+      '@smithy/core': 3.43.3
+      '@smithy/signature-v4': 5.7.6
+      '@smithy/types': 4.21.0
+      bowser: 2.15.1
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-env@3.972.91':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-http@3.973.2':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-ini@3.974.2':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-env': 3.972.91
+      '@aws-sdk/credential-provider-http': 3.973.2
+      '@aws-sdk/credential-provider-login': 3.973.2
+      '@aws-sdk/credential-provider-process': 3.972.91
+      '@aws-sdk/credential-provider-sso': 3.974.2
+      '@aws-sdk/credential-provider-web-identity': 3.973.2
+      '@aws-sdk/nested-clients': 3.998.10
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/credential-provider-imds': 4.6.0
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-login@3.973.2':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/nested-clients': 3.998.10
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-node@3.973.2':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/credential-provider-env': 3.972.91
+      '@aws-sdk/credential-provider-http': 3.973.2
+      '@aws-sdk/credential-provider-ini': 3.974.2
+      '@aws-sdk/credential-provider-process': 3.972.91
+      '@aws-sdk/credential-provider-sso': 3.974.2
+      '@aws-sdk/credential-provider-web-identity': 3.973.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/credential-provider-imds': 4.6.0
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-process@3.972.91':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-sso@3.974.2':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/nested-clients': 3.998.10
+      '@aws-sdk/token-providers': 3.1197.0
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/credential-provider-web-identity@3.973.2':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/nested-clients': 3.998.10
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/eventstream-handler-node@3.972.46':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/middleware-eventstream@3.972.42':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/middleware-websocket@3.972.73':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/signature-v4': 5.7.6
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/nested-clients@3.998.10':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/signature-v4-multi-region': 3.996.53
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/signature-v4-multi-region@3.996.53':
+    dependencies:
+      '@aws-sdk/types': 3.975.2
+      '@smithy/signature-v4': 5.7.6
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/token-providers@3.1048.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/nested-clients': 3.998.10
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/token-providers@3.1197.0':
+    dependencies:
+      '@aws-sdk/core': 3.982.2
+      '@aws-sdk/nested-clients': 3.998.10
+      '@aws-sdk/types': 3.975.2
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/types@3.975.2':
+    dependencies:
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws-sdk/util-locate-window@3.965.10':
+    dependencies:
+      tslib: 2.9.1
+
+  '@aws-sdk/xml-builder@3.972.45':
+    dependencies:
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@aws/lambda-invoke-store@0.3.0': {}
+
+  '@babel/runtime@7.29.20': {}
+
+  '@earendil-works/pi-ai@0.85.1(ws@8.23.4)':
+    dependencies:
+      '@anthropic-ai/sdk': 0.123.0
+      '@aws-sdk/client-bedrock-runtime': 3.1048.0
+      '@earendil-works/pi-telemetry': 0.85.1
+      '@google/genai': 1.52.0
+      '@smithy/node-http-handler': 4.7.3
+      http-proxy-agent: 7.0.2
+      https-proxy-agent: 7.0.6
+      openai: 6.40.0(ws@8.23.4)
+      partial-json: 0.1.7
+      typebox: 1.3.7
+    transitivePeerDependencies:
+      - '@modelcontextprotocol/sdk'
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+      - ws
+      - zod
+
+  '@earendil-works/pi-telemetry@0.85.1': {}
+
+  '@google/genai@1.52.0':
+    dependencies:
+      google-auth-library: 10.9.1
+      p-retry: 4.6.2
+      protobufjs: 7.6.6
+      ws: 8.23.4
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  '@protobufjs/aspromise@1.1.2': {}
+
+  '@protobufjs/base64@1.1.2': {}
+
+  '@protobufjs/codegen@2.0.5': {}
+
+  '@protobufjs/eventemitter@1.1.1': {}
+
+  '@protobufjs/fetch@1.1.1':
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+
+  '@protobufjs/float@1.0.2': {}
+
+  '@protobufjs/path@1.1.2': {}
+
+  '@protobufjs/pool@1.1.0': {}
+
+  '@protobufjs/utf8@1.1.2': {}
+
+  '@smithy/core@3.43.3':
+    dependencies:
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@smithy/credential-provider-imds@4.6.0':
+    dependencies:
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@smithy/fetch-http-handler@5.8.1':
+    dependencies:
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@smithy/is-array-buffer@2.2.0':
+    dependencies:
+      tslib: 2.9.1
+
+  '@smithy/node-http-handler@4.14.2':
+    dependencies:
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@smithy/node-http-handler@4.7.3':
+    dependencies:
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@smithy/signature-v4@5.7.6':
+    dependencies:
+      '@smithy/core': 3.43.3
+      '@smithy/types': 4.21.0
+      tslib: 2.9.1
+
+  '@smithy/types@4.21.0':
+    dependencies:
+      tslib: 2.9.1
+
+  '@smithy/util-buffer-from@2.2.0':
+    dependencies:
+      '@smithy/is-array-buffer': 2.2.0
+      tslib: 2.9.1
+
+  '@smithy/util-utf8@2.3.0':
+    dependencies:
+      '@smithy/util-buffer-from': 2.2.0
+      tslib: 2.9.1
+
+  '@types/node@26.6.12':
+    dependencies:
+      undici-types: 8.9.0
+
+  '@types/retry@0.12.0': {}
+
+  '@yumusb/dsh-plugin-kit@0.4.0(ws@8.23.4)':
+    dependencies:
+      '@earendil-works/pi-ai': 0.85.1(ws@8.23.4)
+    transitivePeerDependencies:
+      - '@modelcontextprotocol/sdk'
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+      - ws
+      - zod
+
+  agent-base@7.1.4: {}
+
+  base64-js@1.5.1: {}
+
+  bignumber.js@9.3.1: {}
+
+  bowser@2.15.1: {}
+
+  buffer-equal-constant-time@1.0.1: {}
+
+  data-uri-to-buffer@4.0.1: {}
+
+  debug@4.4.3:
+    dependencies:
+      ms: 2.1.3
+
+  ecdsa-sig-formatter@1.0.11:
+    dependencies:
+      safe-buffer: 5.2.1
+
+  extend@3.0.2: {}
+
+  fetch-blob@3.2.0:
+    dependencies:
+      node-domexception: 1.0.0
+      web-streams-polyfill: 3.3.3
+
+  formdata-polyfill@4.0.10:
+    dependencies:
+      fetch-blob: 3.2.0
+
+  gaxios@7.3.1:
+    dependencies:
+      extend: 3.0.2
+      https-proxy-agent: 7.0.6
+      node-fetch: 3.3.2
+    transitivePeerDependencies:
+      - supports-color
+
+  gcp-metadata@8.1.2:
+    dependencies:
+      gaxios: 7.3.1
+      google-logging-utils: 1.1.3
+      json-bigint: 1.0.0
+    transitivePeerDependencies:
+      - supports-color
+
+  google-auth-library@10.9.1:
+    dependencies:
+      base64-js: 1.5.1
+      ecdsa-sig-formatter: 1.0.11
+      gaxios: 7.3.1
+      gcp-metadata: 8.1.2
+      google-logging-utils: 1.1.3
+      jws: 4.0.1
+    transitivePeerDependencies:
+      - supports-color
+
+  google-logging-utils@1.1.3: {}
+
+  http-proxy-agent@7.0.2:
+    dependencies:
+      agent-base: 7.1.4
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
+
+  https-proxy-agent@7.0.6:
+    dependencies:
+      agent-base: 7.1.4
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
+
+  json-bigint@1.0.0:
+    dependencies:
+      bignumber.js: 9.3.1
+
+  json-schema-to-ts@3.1.1:
+    dependencies:
+      '@babel/runtime': 7.29.20
+      ts-algebra: 2.0.0
+
+  jwa@2.0.1:
+    dependencies:
+      buffer-equal-constant-time: 1.0.1
+      ecdsa-sig-formatter: 1.0.11
+      safe-buffer: 5.2.1
+
+  jws@4.0.1:
+    dependencies:
+      jwa: 2.0.1
+      safe-buffer: 5.2.1
+
+  long@5.3.2: {}
+
+  ms@2.1.3: {}
+
+  node-domexception@1.0.0: {}
+
+  node-fetch@3.3.2:
+    dependencies:
+      data-uri-to-buffer: 4.0.1
+      fetch-blob: 3.2.0
+      formdata-polyfill: 4.0.10
+
+  openai@6.40.0(ws@8.23.4):
+    optionalDependencies:
+      ws: 8.23.4
+
+  p-retry@4.6.2:
+    dependencies:
+      '@types/retry': 0.12.0
+      retry: 0.13.1
+
+  partial-json@0.1.7: {}
+
+  protobufjs@7.6.6:
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+      '@protobufjs/base64': 1.1.2
+      '@protobufjs/codegen': 2.0.5
+      '@protobufjs/eventemitter': 1.1.1
+      '@protobufjs/fetch': 1.1.1
+      '@protobufjs/float': 1.0.2
+      '@protobufjs/path': 1.1.2
+      '@protobufjs/pool': 1.1.0
+      '@protobufjs/utf8': 1.1.2
+      '@types/node': 26.6.12
+      long: 5.3.2
+
+  retry@0.13.1: {}
+
+  safe-buffer@5.2.1: {}
+
+  standardwebhooks@1.4.2: {}
+
+  ts-algebra@2.0.0: {}
+
+  tslib@2.9.1: {}
+
+  typebox@1.3.7: {}
+
+  undici-types@8.9.0: {}
+
+  web-streams-polyfill@3.3.3: {}
+
+  ws@8.23.4: {}

@@ -1,0 +1,57 @@
+{
+  "name": "dsh-opendesign-connect",
+  "version": "0.0.1",
+  "description": "One-click access to OpenDesign China and International sites, automatic balance and subscription detection, model management, and account quota and usage viewing.",
+  "icon": "assets/opendesign-connect.svg",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./icon": "./assets/opendesign-connect.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "assets/*.svg",
+    "locale/*.json",
+    "docs",
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "opendesign",
+    "open-design",
+    "models",
+    "plugin",
+    "cordis",
+    "usage"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.1.0-rc.8 <0.5.0-0"
+  },
+  "dependencies": {
+    "@yumusb/dsh-plugin-kit": "^0.4.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-credentials": ">=0.1.0-rc.8 <0.5.0-0",
+    "@deepseek-ai/dsh-launch-environment": ">=0.1.0-rc.8 <0.5.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.1.0-rc.8 <0.5.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
