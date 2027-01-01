@@ -52,7 +52,7 @@ test("resolveEntry keeps model names plain while preserving capability metadata"
 	assert.equal(resolved.reasoning, true);
 	assert.deepEqual(resolved.input, ["text", "image"]);
 	assert.deepEqual(resolved.efforts, ["minimal", "low", "medium", "high", "max"]);
-	assert.equal(resolved.defaultEffort, "high");
+	assert.equal(resolved.defaultEffort, "max");
 });
 
 test("resolveEntry honors configured overrides and treats empty input as undeclared", () => {
@@ -73,6 +73,16 @@ test("resolveEntry honors configured overrides and treats empty input as undecla
 	assert.deepEqual(resolved.availableEfforts, ["minimal", "low", "medium", "high", "max", "turbo"]);
 	assert.deepEqual(resolved.efforts, ["minimal", "low", "medium", "high", "max", "turbo"]);
 	assert.equal(resolved.api, "anthropic-messages");
+});
+
+test("stored defaultEffort overrides the highest selected level while it remains selected", () => {
+	const { catalog } = sampleCatalog();
+	const resolved = resolveEntry(MODEL_ID, { id: MODEL_ID, selectedEfforts: ["low", "max"], defaultEffort: "low" }, catalog);
+	assert.equal(resolved.defaultEffort, "low");
+	const info = buildModelInfo({ provider: "opendesign-go", id: MODEL_ID, resolved, config: DEFAULT_CONFIG });
+	assert.equal(info.reasoning.defaultEffort, "low");
+	const invalid = resolveEntry(MODEL_ID, { id: MODEL_ID, selectedEfforts: ["max"], defaultEffort: "low" }, catalog);
+	assert.equal(invalid.defaultEffort, "max");
 });
 
 test("buildModelInfo exposes plain names and raw English reasoning effort labels", () => {
@@ -96,7 +106,7 @@ test("buildModelInfo exposes plain names and raw English reasoning effort labels
 		assert.equal(effort.name, effort.id);
 		assert.doesNotMatch(effort.name, /[关闭最小低中高最大超高]/);
 	}
-	assert.equal(info.reasoning.defaultEffort, "high");
+	assert.equal(info.reasoning.defaultEffort, "max");
 	assert.equal(info.context.contextWindow, 1_000_000);
 	assert.equal(info.defaultMaxTokens, 32_000);
 });
@@ -161,6 +171,21 @@ test("gateway-provided reasoning efforts are read from official metadata", () =>
 	assert.deepEqual(resolved.selectedEfforts, ["low", "medium", "high"]);
 });
 
+test("model entries persist and clear an explicit default reasoning effort", () => {
+	const { catalog } = sampleCatalog();
+	const base = composeModelEntry(catalogEntryFields(MODEL_ID, catalog), undefined, "m");
+	assert.equal(base.defaultEffort, undefined);
+	const chosen = composeModelEntry(catalogEntryFields(MODEL_ID, catalog), base, {
+		selectedEfforts: ["low", "high"],
+		defaultEffort: "low"
+	});
+	assert.equal(chosen.defaultEffort, "low");
+	const cleared = composeModelEntry(catalogEntryFields(MODEL_ID, catalog), chosen, { defaultEffort: null });
+	assert.equal(cleared.defaultEffort, undefined);
+	const config = Config({ models: [{ id: MODEL_ID, selectedEfforts: ["low", "high"], defaultEffort: "low" }] });
+	assert.equal(config.models[0].defaultEffort, "low");
+});
+
 test("an official effort list makes a model editable even without supports_reasoning", () => {
 	const { catalog } = mergeCatalog([{
 		id: "efforts-only",
@@ -221,7 +246,7 @@ test("a gateway default effort provides the published reasoning levels when no l
 		config: DEFAULT_CONFIG
 	});
 	assert.deepEqual(info.reasoning.efforts.map((effort) => effort.name), ["off", "low", "medium", "high"]);
-	assert.equal(resolved.defaultEffort, "medium");
+	assert.equal(resolved.defaultEffort, "high");
 });
 
 test("fallback reasoning levels follow each published model family", () => {
@@ -241,7 +266,7 @@ test("fallback reasoning levels follow each published model family", () => {
 		}], new Map());
 		const resolved = resolveEntry(id, undefined, catalog);
 		assert.deepEqual(resolved.availableEfforts, expected, id);
-		assert.equal(resolved.defaultEffort, defaultEffort, id);
+		assert.equal(resolved.defaultEffort, expected[expected.length - 1], id);
 	}
 	const { catalog: explicit } = mergeCatalog([{
 		id: "deepseek-v4.1-flash",
@@ -249,6 +274,7 @@ test("fallback reasoning levels follow each published model family", () => {
 		metadata: { reasoning_effort: "high", supported_reasoning_efforts: ["low", "high"] }
 	}], new Map());
 	assert.deepEqual(resolveEntry("deepseek-v4.1-flash", undefined, explicit).availableEfforts, ["low", "high"]);
+	assert.equal(resolveEntry("deepseek-v4.1-flash", undefined, explicit).defaultEffort, "high");
 });
 
 test("refreshing the official catalog shows new levels while preserving an edited selection", () => {

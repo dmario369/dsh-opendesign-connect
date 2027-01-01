@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.0.9");
+	assert.equal(manifest.version, "0.1.0");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -155,11 +155,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.0.9", () => {
+test("internal user-agent versions match package version 0.1.0", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.0\.9/, `${file} should advertise version 0.0.9`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.0\.9\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.1\.0/, `${file} should advertise version 0.1.0`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.1\.0\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
@@ -271,7 +271,7 @@ test("model and usage panels load and mutate data per station", () => {
 	const models = client.slice(modelsStart, usageStart);
 	const usage = client.slice(usageStart, cardStart);
 	assert.match(models, /requestJson\(API\.info \+ "\?region=" \+ encodeURIComponent\(region\)\)/);
-	assert.match(models, /runModelWrite\(API\.toggleModel, \{\s*id: row\.id,\s*enabled: enabledValue,\s*region,\s*\.\.\.\(selectedEfforts !== undefined \? \{ selectedEfforts \} : \{\}\)\s*\}\)/);
+	assert.match(models, /runModelWrite\(API\.toggleModel, \{\s*id: row\.id,\s*enabled: enabledValue,\s*region,\s*\.\.\.\(selectedEfforts !== undefined \? \{ selectedEfforts \} : \{\}\),\s*defaultEffort\s*\}\)/);
 	assert.match(models, /runModelWrite\(API\.updateModels, payload\)/);
 	assert.match(models, /const \[checkResults, setCheckResults\] = react\.useState\(\{\}\);/);
 	assert.match(models, /requestJson\(API\.check, \{[\s\S]{0,200}body: JSON\.stringify\(\{ region \}\)/);
@@ -624,6 +624,44 @@ test("model tests render per-row availability badges", () => {
 	assert.match(client, /"check\.noResponse": "无响应"/);
 });
 
+test("reasoning effort menu adds exclusive default switches per level", () => {
+	const client = read("lib/client.js");
+	const modelsStart = client.indexOf("function StationModelsPanel(props) {");
+	const usageStart = client.indexOf("function StationUsagePanel(props) {", modelsStart);
+	const models = client.slice(modelsStart, usageStart);
+	assert.match(client, /"models\.effortDefault": "默认"/);
+	assert.match(client, /"models\.effortDefault": "Default"/);
+	assert.match(client, /\.odg-effort-menu\{[^}]*width:220px/);
+	assert.match(client, /\.odg-effort-option\{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px;border-radius:6px;white-space:nowrap\}/);
+	assert.match(client, /\.odg-effort-choice\{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer\}/);
+	assert.match(client, /\.odg-effort-default\{display:flex;align-items:center;gap:4px;flex:none\}/);
+	assert.match(models, /defaultEffort: typeof row\.defaultEffort === "string" && row\.defaultEffort\.length > 0 \? row\.defaultEffort : null/);
+	assert.match(models, /const toggleDefaultEffort = async \(row, effort\) => \{/);
+	assert.match(models, /if \(previousDefault === effort\) return;/);
+	assert.match(models, /currentModelPreferences\(row\.id, selectedEfforts, effort\)/);
+	assert.match(models, /const isDefault = typeof effortMenuRow\.defaultEffort === "string" && effortMenuRow\.defaultEffort === effort;/);
+	assert.match(models, /role: "switch",\s*className: "odg-switch odg-effort-default-switch",\s*"aria-checked": isDefault,/);
+	assert.match(models, /void toggleDefaultEffort\(effortMenuRow, effort\);/);
+});
+
+test("login success refreshes models and outside clicks close the effort menu", () => {
+	const client = read("lib/client.js");
+	const cardStart = client.indexOf("function DualStationCard(props) {");
+	const card = client.slice(cardStart, client.indexOf("class CardErrorBoundary", cardStart));
+	const modelsStart = client.indexOf("function StationModelsPanel(props) {");
+	const usageStart = client.indexOf("function StationUsagePanel(props) {", modelsStart);
+	const models = client.slice(modelsStart, usageStart);
+	assert.match(card, /const \[modelRefreshNonce, setModelRefreshNonce\] = react\.useState\(\{ cn: 0, inter: 0 \}\);/);
+	assert.match(card, /const requestModelRefreshFor = react\.useCallback\(\(value\) => \{[\s\S]{0,260}setModelRefreshNonce\(\(current\) => \(\{ \.\.\.current, \[value\]: current\[value\] \+ 1 \}\)\);/);
+	assert.match(card, /if \(json\.state === "approved"\) \{[\s\S]{0,320}await loadAccountState\(\);[\s\S]{0,320}announceUsageRefreshFor\(approvedRegion\);[\s\S]{0,160}requestModelRefreshFor\(approvedRegion\);/);
+	assert.match(card, /key: value \+ ":" \+ String\(modelRefreshNonce\[value\] \?\? 0\),/);
+	assert.match(models, /const effortMenuRef = react\.useRef\(null\);/);
+	assert.match(models, /const closeOnOutside = \(event\) => \{[\s\S]{0,620}setEffortMenu\(null\);\s*setEffortSelected\(\[\]\);/);
+	assert.match(models, /typeof target\.closest === "function" && target\.closest\("\[data-effort-trigger\]"\) !== null/);
+	assert.match(models, /document\.addEventListener\("pointerdown", closeOnOutside\);\s*document\.addEventListener\("click", closeOnOutside\);/);
+	assert.match(models, /ref: effortMenuRef,[\s\S]{0,120}className: "odg-effort-menu"/);
+});
+
 test("dynamic button labels reserve the widest label so buttons never change width", () => {
 	const client = read("lib/client.js");
 	assert.match(client, /function stableButtonLabel\(text, variants\) \{[\s\S]{0,520}className: "odg-btn-label-stack"/);
@@ -715,6 +753,8 @@ test("model preferences persist only enabled models as complete entries", () => 
 	assert.match(index, /const active = enabledModelEntries\(models\);[\s\S]{0,1400}entries = active\.filter\(\(entry\) => entry\.id !== id\);/);
 	assert.match(index, /const active = enabledModelEntries\(existing\);[\s\S]{0,600}models = buildModelEntries\(syncedIds, active\)\.map\(modelEntryForStorage\);/);
 	assert.match(index, /const requestedEfforts = Array\.isArray\(body\.selectedEfforts\)[\s\S]{0,700}if \(requestedEfforts !== undefined\) target = \{ \.\.\.target, selectedEfforts: requestedEfforts \};/);
+	assert.match(index, /defaultEffort: resolvedEntry\.defaultEffort/);
+	assert.match(index, /const requestedDefaultEffort = body\.defaultEffort === null/);
 });
 
 test("models-check probes every model in the displayed list, including disabled models", () => {
