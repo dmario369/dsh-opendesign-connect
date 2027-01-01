@@ -15,7 +15,7 @@ import {
 	resolveCredential,
 	wireBase
 } from "../lib/host-helpers.js";
-import { SUPPORTED_PROTOCOLS, endpointFor, mapStopReason, mapUsage, parseDsmlToolCalls, streamVia, toPiContext, toPiModel } from "../lib/pi-wire.js";
+import { SUPPORTED_PROTOCOLS, endpointFor, mapStopReason, mapUsage, streamVia, toPiContext, toPiModel } from "../lib/pi-wire.js";
 
 test("endpointFor normalizes gateway base URLs per protocol", () => {
 	assert.equal(endpointFor("https://example.test/v1/", "openai-completions"), "https://example.test/v1");
@@ -111,91 +111,7 @@ test("streamVia translates pi-ai events into DSH stream chunks", async () => {
 	assert.deepEqual([...SUPPORTED_PROTOCOLS].sort(), ["anthropic-messages", "openai-completions", "openai-responses"].sort());
 });
 
-const DSML_SAMPLE = [
-	"<｜｜DSML｜｜ calls>",
-	'  <｜｜DSML｜｜ invoke name="bash">',
-	'    <｜｜DSML｜｜ parameter name="description" string="true">List files &amp; more</｜｜DSML｜｜ parameter>',
-	'    <｜｜DSML｜｜ parameter name="command" string="true">ls</｜｜DSML｜｜ parameter>',
-	'    <｜｜DSML｜｜ parameter name="timeoutMs" string="false">30000</｜｜DSML｜｜ parameter>',
-	'    <｜｜DSML｜｜ parameter name="options" string="false">{"all":true}</｜｜DSML｜｜ parameter>',
-	"  </｜｜DSML｜｜ invoke>",
-	'  <｜｜DSML｜｜ invoke name="read">',
-	'    <｜｜DSML｜｜ parameter name="path" string="true">a.txt</｜｜DSML｜｜ parameter>',
-	"  </｜｜DSML｜｜ invoke>",
-	"</｜｜DSML｜｜ calls>"
-].join("\n");
-
-test("parseDsmlToolCalls extracts complete DeepSeek DSML tool calls from text", () => {
-	const parsed = parseDsmlToolCalls(DSML_SAMPLE);
-	assert.deepEqual(parsed, {
-		calls: [
-			{
-				name: "bash",
-				arguments: { description: "List files & more", command: "ls", timeoutMs: 30000, options: { all: true } }
-			},
-			{ name: "read", arguments: { path: "a.txt" } }
-		]
-	});
-	assert.equal(parseDsmlToolCalls('<｜｜DSML｜｜ calls><｜｜DSML｜｜ invoke name="bash"><｜｜DSML｜｜ parameter name="command" string="true">ls'), null);
-	assert.equal(parseDsmlToolCalls("ordinary text"), null);
-});
-
-test("streamVia converts raw DSML text into tool calls without leaking markup", async () => {
-	const parts = [];
-	for (let offset = 0; offset < DSML_SAMPLE.length; offset += 23) parts.push(DSML_SAMPLE.slice(offset, offset + 23));
-	const events = [
-		{ type: "start" },
-		{ type: "thinking_start", contentIndex: 0 },
-		{ type: "thinking_delta", contentIndex: 0, delta: "plan" },
-		{ type: "thinking_end", contentIndex: 0, content: "plan" },
-		{ type: "text_start", contentIndex: 1 },
-		...parts.map((delta) => ({ type: "text_delta", contentIndex: 1, delta })),
-		{ type: "text_end", contentIndex: 1, content: DSML_SAMPLE },
-		{
-			type: "done",
-			message: {
-				stopReason: "stop",
-				content: [{ type: "thinking", thinking: "plan" }, { type: "text", text: DSML_SAMPLE }],
-				usage: { input: 12, output: 34, cacheRead: 0, cacheWrite: 0 }
-			}
-		}
-	];
-	const streams = {
-		"openai-completions": {
-			streamSimple: async function* () { for (const event of events) yield event; }
-		}
-	};
-	const chunks = [];
-	for await (const chunk of streamVia({ model: { id: "deepseek-v4.1-flash-1214", api: "openai-completions", contextWindow: 10000 }, context: { messages: [] }, options: {}, streams })) {
-		chunks.push(chunk);
-	}
-	assert.equal(chunks.some((chunk) => chunk.type === "text-delta" || chunk.block?.type === "text"), false);
-	const starts = chunks.filter((chunk) => chunk.type === "block-start" && chunk.blockType === "tool-call");
-	const deltas = chunks.filter((chunk) => chunk.type === "tool-call-delta");
-	const ends = chunks.filter((chunk) => chunk.type === "block-end" && chunk.block.type === "tool-call");
-	assert.equal(starts.length, 2);
-	assert.equal(deltas.length, 2);
-	assert.equal(ends.length, 2);
-	assert.equal(deltas[0].name, "bash");
-	assert.deepEqual(JSON.parse(deltas[0].argumentsDelta), {
-		description: "List files & more",
-		command: "ls",
-		timeoutMs: 30000,
-		options: { all: true }
-	});
-	assert.equal(deltas[1].name, "read");
-	assert.deepEqual(JSON.parse(deltas[1].argumentsDelta), { path: "a.txt" });
-	assert.match(deltas[0].id, /^dsml-/);
-	assert.notEqual(deltas[0].id, deltas[1].id);
-	for (const end of ends) {
-		const delta = deltas.find((item) => item.index === end.index);
-		assert.deepEqual(end.block, { type: "tool-call", id: delta.id, name: delta.name, arguments: delta.argumentsDelta });
-	}
-	assert.ok(chunks.some((chunk) => chunk.type === "reasoning-delta" && chunk.text === "plan"));
-	assert.deepEqual(chunks.at(-1), { type: "finish", reason: { kind: "tool-calls" } });
-});
-
-test("streamVia keeps ordinary angle-bracket text and malformed DSML as text", async () => {
+test("streamVia passes ordinary text through unchanged", async () => {
 	const run = async (deltas) => {
 		const full = deltas.join("");
 		const events = [
@@ -212,10 +128,46 @@ test("streamVia keeps ordinary angle-bracket text and malformed DSML as text", a
 	const normal = await run(["<", "html>"]);
 	assert.equal(normal.filter((chunk) => chunk.type === "text-delta").map((chunk) => chunk.text).join(""), "<html>");
 	assert.deepEqual(normal.at(-1), { type: "finish", reason: { kind: "stop" } });
-	const malformed = await run(["<｜｜DSML｜｜ calls>", "<｜｜DSML｜｜ invoke name=\"bash\">", "<｜｜DSML｜｜ parameter name=\"command\" string=\"true\">ls"]);
-	assert.equal(malformed.filter((chunk) => chunk.type === "text-delta").map((chunk) => chunk.text).join(""), '<｜｜DSML｜｜ calls><｜｜DSML｜｜ invoke name="bash"><｜｜DSML｜｜ parameter name="command" string="true">ls');
-	assert.equal(malformed.some((chunk) => chunk.type === "tool-call-delta"), false);
-	assert.deepEqual(malformed.at(-1), { type: "finish", reason: { kind: "stop" } });
+});
+
+test("streamVia forwards system prompt and tools through pi-ai openai-completions HTTP body", async () => {
+	const model = toPiModel({
+		id: "deepseek-v4.1-flash",
+		resolved: { name: "DeepSeek", api: "openai-completions", reasoning: true, offWire: "none", efforts: ["low", "high", "max"], contextWindow: 500000, maxTokens: 8192 },
+		baseURL: "https://api.opendesign.cn/v1",
+		provider: "opendesign-go-cn"
+	});
+	const context = toPiContext({
+		options: {
+			system: "You are a tool-using coding agent.",
+			tools: [{ name: "bash", description: "Run a shell command", parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] } }],
+			messages: [{ role: "user", content: [{ type: "text", text: "List files" }] }]
+		},
+		images: new Map(),
+		api: "openai-completions",
+		provider: "opendesign-go-cn"
+	});
+	let captured = null;
+	const fakeFetch = async (input, init) => {
+		let body = init?.body;
+		if (!body && input && typeof input.text === "function") body = await input.text();
+		captured = typeof body === "string" ? JSON.parse(body) : body;
+		const sse = [
+			`data: ${JSON.stringify({ id: "c1", object: "chat.completion.chunk", created: 1, model: "m", choices: [{ index: 0, delta: { content: "ok" }, finish_reason: null }] })}`,
+			`data: ${JSON.stringify({ id: "c1", object: "chat.completion.chunk", created: 1, model: "m", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}`,
+			"data: [DONE]",
+			""
+		].join("\n\n");
+		return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+	};
+	const chunks = [];
+	for await (const chunk of streamVia({ model, context, options: { apiKey: "test-key", maxTokens: 1024, fetch: fakeFetch } })) chunks.push(chunk);
+	assert.equal(captured.tools?.length, 1);
+	assert.equal(captured.tools[0].function.name, "bash");
+	assert.equal(captured.messages?.[0]?.role, "system");
+	assert.ok(String(captured.messages[0].content).includes("You are a tool-using coding agent."));
+	assert.ok(chunks.some((chunk) => chunk.type === "text-delta" && chunk.text === "ok"));
+	assert.equal(chunks.at(-1).reason.kind, "stop");
 });
 
 test("image helpers scale, detect images and prepare base64-safe buffers", async () => {

@@ -10,11 +10,11 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.1.0");
+	assert.equal(manifest.version, "0.1.1");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
-	assert.ok(manifest.peerDependencies["@earendil-works/pi-ai"]);
+	assert.equal(manifest.peerDependencies["@earendil-works/pi-ai"], ">=1.11.0 <2.0.0");
 	assert.equal(manifest.type, "module");
 	assert.equal(manifest.main, "lib/index.js");
 	assert.equal(manifest.exports["."], "./lib/index.js");
@@ -155,11 +155,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.1.0", () => {
+test("internal user-agent versions match package version 0.1.1", () => {
 	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.1\.0/, `${file} should advertise version 0.1.0`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.1\.0\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.1\.1/, `${file} should advertise version 0.1.1`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.1\.1\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
