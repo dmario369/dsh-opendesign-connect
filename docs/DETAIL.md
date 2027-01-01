@@ -35,7 +35,8 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
   - International public pricing at `https://open-design.ai/pricing/plans.json`
   - China public plans at `https://api.opendesign.cn/api/v1/public/cn/go-plans`
   - China API wallet prices at `https://api.opendesign.cn/api/v1/public/model-prices`
-- The gateway decides which models exist and their capabilities such as context window, output limit, input modalities, and reasoning. The pricing catalog adds names, model types, and plan availability. Media models are catalogued but excluded from the chat model picker.
+- The gateway decides which models exist and their capabilities such as context window, default output budget, input modalities, and reasoning. The pricing catalog adds names, model types, and plan availability. Media models are catalogued but excluded from the chat model picker.
+- The official maximum output is read separately from OpenDesign's public model catalog pages: refreshing models reads each page's "Max Output" value (for example 393,216 for DeepSeek V4.1 Flash) and writes it to the enabled model entry's `maxTokens`. The China and International stations use the same model-level specs; the gateway's `/v1/models` `max_completion_tokens` / `metadata.output_budget` is a default output budget, not the model maximum, and models without a public page keep that budget as a fallback.
 - Model preferences are saved separately per station (`models` for International, `cnModels` for China). Only enabled models are written to the profile config, as complete entries whose presence means enabled; disabling a model removes its entry completely. Reasoning-level selections live in `selectedEfforts`, and default reasoning levels live in `defaultEffort`. When `modelSource` is `catalog`, all live models are offered; when it is `selected`, only models in the saved list are offered. A fresh configuration starts with `selected` and an empty list, so no models are enabled initially.
 - Each model entry can also store a per-model default reasoning level in `defaultEffort`. Without an explicit choice, the plugin presets the highest selected level (max when available, otherwise xhigh/high/medium/low/minimal). The effort menu provides an exclusive default switch for every reasoning level; selecting one makes new model pickers default to that level when it remains selected.
 - After a successful account sign-in, the plugin automatically runs one model refresh for the approved station. Clicking outside the reasoning-level menu closes it.
@@ -48,7 +49,7 @@ OpenDesign Connect is an unofficial DSH community plugin that connects OpenDesig
 
 ## Quota and usage
 
-- Opening the plugin UI automatically tests the connection and refreshes models. Refreshing models re-fetches the live model list, the pricing catalog, and the China `model-prices` document.
+- Opening the plugin UI automatically tests the connection and refreshes models. Refreshing models re-fetches the live model list, the pricing catalog, the official model maximum outputs, and the China `model-prices` document, and writes the official `maxTokens` back to the corresponding station's configuration.
 - Usage data comes from the control plane:
   - `GET /api/v1/workspaces/{workspaceId}/billing/preflight`: Coding Plan rolling windows (for example the 5-hour window), plan tier, and API wallet balance
   - `GET /api/v1/workspaces/{workspaceId}/billing/summary`: subscription status, renewal time, and balance fallback

@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("package.json"));
 
 test("manifest describes the independent dsh-opendesign-connect bundle", () => {
 	assert.equal(manifest.name, "dsh-opendesign-connect");
-	assert.equal(manifest.version, "0.1.1");
+	assert.equal(manifest.version, "0.1.2");
 	assert.equal(manifest.license, "MIT");
 	assert.equal(manifest.repository.url, "git+https://github.com/dmario369/dsh-opendesign-connect.git");
 	assert.equal(manifest.dependencies, undefined);
@@ -104,7 +104,7 @@ test("adapter uses the plugin model-info builder", () => {
 	assert.match(adapter, /from "\.\/model-info\.js"/);
 });
 test("plugin has no telemetry and keeps state on the local computer", () => {
-	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "model-order.js", "patch-cleanup.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
+	const libFiles = ["adapter.js", "adapter-helpers.js", "auth.js", "catalog.js", "client.js", "compat.js", "config-schema.js", "display.js", "host-helpers.js", "index.js", "model-info.js", "model-order.js", "model-specs.js", "patch-cleanup.js", "pi-wire.js", "probe.js", "regions.js", "reset-cards.js", "schema-builder.js", "types.js", "usage.js"];
 	for (const file of libFiles) {
 		const source = read(`lib/${file}`);
 		assert.doesNotMatch(source, /\b(?:telemetry|analytics|sendBeacon|localStorage|sessionStorage|indexedDB)\b|document\.cookie/i, `${file} must not collect telemetry or persist browser data`);
@@ -155,11 +155,11 @@ test("plugin imports use only local modules, Node builtins and declared host pac
 	}
 });
 
-test("internal user-agent versions match package version 0.1.1", () => {
-	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js"]) {
+test("internal user-agent versions match package version 0.1.2", () => {
+	for (const file of ["lib/auth.js", "lib/usage.js", "lib/reset-cards.js", "lib/model-specs.js"]) {
 		const source = read(file);
-		assert.match(source, /dsh-opendesign-connect\/0\.1\.1/, `${file} should advertise version 0.1.1`);
-		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.1\.1\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
+		assert.match(source, /dsh-opendesign-connect\/0\.1\.2/, `${file} should advertise version 0.1.2`);
+		assert.doesNotMatch(source, /dsh-opendesign-connect\/(?!0\.1\.2\b)\d+\.\d+\.\d+/, `${file} should not contain another version`);
 	}
 });
 
@@ -750,7 +750,7 @@ test("model preferences persist only enabled models as complete entries", () => 
 	assert.match(index, /modelEntryForStorage,/);
 	assert.match(index, /const enabledItems = items\s*\.filter\(\(item\) => item\.enabled !== false\)\s*\.map\(\(item\) => \(\{ \.\.\.item, enabled: true \}\)\);/);
 	assert.match(index, /const entries = mergeModelStorage\(items, models, enabledEntries\);/);
-	assert.match(index, /const active = enabledModelEntries\(models\);[\s\S]{0,1400}entries = active\.filter\(\(entry\) => entry\.id !== id\);/);
+	assert.match(index, /const active = enabledModelEntries\(models\);[\s\S]{0,2200}entries = active\.filter\(\(entry\) => entry\.id !== id\);/);
 	assert.match(index, /const active = enabledModelEntries\(existing\);[\s\S]{0,600}models = buildModelEntries\(syncedIds, active\)\.map\(modelEntryForStorage\);/);
 	assert.match(index, /const requestedEfforts = Array\.isArray\(body\.selectedEfforts\)[\s\S]{0,700}if \(requestedEfforts !== undefined\) target = \{ \.\.\.target, selectedEfforts: requestedEfforts \};/);
 	assert.match(index, /defaultEffort: resolvedEntry\.defaultEffort/);
@@ -772,4 +772,21 @@ test("models-check probes every model in the displayed list, including disabled 
 	assert.match(route, /for \(const id of entry\.liveIds\) \{\s*if \(!candidateIds\.includes\(id\)\) candidateIds\.push\(id\);\s*\}/);
 	assert.match(route, /const checks = await mapLimit\(candidateIds, 4, async \(id\) => \{/);
 	assert.match(route, /const stored = configuredById\.get\(id\);/);
+});
+
+test("official model maximum output is read during refresh and persisted for both stations", () => {
+	const index = read("lib/index.js");
+	const specs = read("lib/model-specs.js");
+	assert.match(index, /import \{ fetchOfficialModelLimits \} from "\.\/model-specs\.js";/);
+	assert.match(index, /const applyOfficialModelLimits = async \(merged\) => \{/);
+	assert.match(index, /fetchOfficialModelLimits\(\{ modelIds: merged\.liveIds \}\)/);
+	assert.match(index, /entry\.maxTokensSource = "official";/);
+	assert.match(index, /const officialLimits = await applyOfficialModelLimits\(merged\);/);
+	assert.match(index, /const syncedConfig = await syncOfficialMaxTokens\(config, region, officialLimits\);/);
+	assert.match(index, /await syncOfficialMaxTokens\(config, region, officialLimits\);/);
+	assert.match(index, /maxTokensSyncInflight/);
+	assert.match(index, /const currentConfig = resolved\(\);\s*const existing = modelsOf\(currentConfig\);/);
+	assert.match(specs, /export async function fetchOfficialModelLimits/);
+	assert.match(specs, /最大输出/);
+	assert.match(specs, /slugCandidatesForModel/);
 });
