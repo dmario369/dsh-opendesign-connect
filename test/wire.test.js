@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import test from "node:test";
 
-import { OpenDesignAdapter } from "../lib/adapter.js";
+import { OpenDesignAdapter, omitMaxTokensFields } from "../lib/adapter.js";
 import { buildRetryPolicy, imageRequestTarget, messageHasImages, prepareImages } from "../lib/adapter-helpers.js";
 import { assertUsableApiKey, LlmError } from "../lib/compat.js";
 import {
@@ -260,8 +260,7 @@ test("OpenDesignAdapter lists and resolves models over local compat and wire mod
 			modelSource: "catalog",
 			models: [{ id: "m1", enabled: true, efforts: ["low", "high"], reasoning: true, api: "openai-completions", contextWindow: 10000, maxTokens: 2048, defaultEffort: "low" }],
 			defaultApi: "openai-completions",
-			defaultContextWindow: 1000000,
-			defaultMaxTokens: 32768
+			defaultContextWindow: 1000000
 		}),
 		resolveApiKey: async () => "key",
 		metadata: () => new Map(),
@@ -273,4 +272,109 @@ test("OpenDesignAdapter lists and resolves models over local compat and wire mod
 	assert.equal(info.id, "m1");
 	assert.deepEqual(info.reasoning.efforts.map((e) => e.id), ["off", "low", "high"]);
 	assert.equal(info.reasoning.defaultEffort, "low");
+});
+
+test("requests carry max_tokens only when explicitly supplied by the caller", async () => {
+	const modelId = "deepseek-v4.1-flash-1214";
+	const runRequest = async ({ extraConfig = {}, entryPatch = {}, callPatch = {}, catalogRows = [] } = {}) => {
+		const bodies = [];
+		const originalFetch = globalThis.fetch;
+		globalThis.fetch = async (input, init) => {
+			let raw = init?.body;
+			if (!raw && input && typeof input.text === "function") raw = await input.text();
+			bodies.push(JSON.parse(String(raw)));
+			const sse = [
+				`data: ${JSON.stringify({ id: "c1", object: "chat.completion.chunk", created: 1, model: "m", choices: [{ index: 0, delta: { content: "ok" }, finish_reason: null }] })}`,
+				`data: ${JSON.stringify({ id: "c1", object: "chat.completion.chunk", created: 1, model: "m", choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}`,
+				"data: [DONE]",
+				""
+			].join("\n\n");
+			return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+		};
+		try {
+			const adapter = new OpenDesignAdapter({
+				options: () => ({
+					enabled: true,
+					providerRoute: "opendesign-go-cn",
+					modelSource: "selected",
+					baseURL: "https://api.opendesign.cn/v1",
+					models: [{
+						id: modelId,
+						enabled: true,
+						api: "openai-completions",
+						reasoning: true,
+						efforts: ["low", "medium", "high", "max"],
+						offWire: "none",
+						contextWindow: 1048000,
+						maxTokens: 393216,
+						...entryPatch
+					}],
+					defaultApi: "openai-completions",
+					defaultContextWindow: 1048576,
+					streamTimeoutMs: 15000,
+					...extraConfig
+				}),
+				resolveApiKey: async () => "test-key",
+				metadata: () => new Map(catalogRows.map((row) => [row.id, row])),
+				liveIds: () => [modelId]
+			});
+			const info = await adapter.resolveModel("opendesign-go-cn", modelId);
+			// Mirror DSH LlmRuntime: apply the model's default effort unless the call names one.
+			const requestOptions = {
+				provider: "opendesign-go-cn",
+				model: modelId,
+				messages: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+				...(info.reasoning?.defaultEffort !== undefined ? { reasoningEffort: info.reasoning.defaultEffort } : {}),
+				...callPatch
+			};
+			const chunks = [];
+			for await (const chunk of adapter.stream(requestOptions)) chunks.push(chunk);
+			return { info, body: bodies[0] ?? null };
+		} finally {
+			globalThis.fetch = originalFetch;
+		}
+	};
+
+	// Default reasoning effort picks the highest level (max here), and no max_tokens is sent.
+	const defaults = await runRequest();
+	assert.equal(defaults.info.reasoning.defaultEffort, "max");
+	assert.equal(defaults.body.reasoning_effort, "max");
+	assert.equal("max_completion_tokens" in defaults.body, false);
+	assert.equal("max_tokens" in defaults.body, false);
+
+	// Effort default follows max > xhigh > high.
+	for (const [efforts, expected] of [
+		[["low", "xhigh", "medium"], "xhigh"],
+		[["low", "high", "medium"], "high"],
+	]) {
+		const r = await runRequest({ entryPatch: { efforts } });
+		assert.equal(r.info.reasoning.defaultEffort, expected);
+		assert.equal(r.body.reasoning_effort, expected);
+	}
+
+	// An explicit caller effort is forwarded while no max_tokens cap is attached.
+	const explicitMax = await runRequest({ callPatch: { reasoningEffort: "max" } });
+	assert.equal(explicitMax.body.reasoning_effort, "max");
+	assert.equal("max_completion_tokens" in explicitMax.body, false);
+
+	// An explicit off request spells the entry's offWire value.
+	const explicitOff = await runRequest({ callPatch: { reasoningEffort: "off" } });
+	assert.equal(explicitOff.body.reasoning_effort, "none");
+
+	// Only a caller-explicit maxTokens is forwarded.
+	const callerCap = await runRequest({ callPatch: { maxTokens: 4096 } });
+	assert.equal(callerCap.body.max_completion_tokens, 4096);
+
+	// Model entry and catalog capacity fields stay out of the request payload.
+	const withEntryCapacity = await runRequest({ entryPatch: { maxTokens: 32000 } });
+	assert.equal("max_completion_tokens" in withEntryCapacity.body, false);
+	const withCatalogCapacity = await runRequest({
+		entryPatch: { maxTokens: undefined },
+		catalogRows: [{ id: modelId, maxTokens: 32000 }]
+	});
+	assert.equal("max_completion_tokens" in withCatalogCapacity.body, false);
+
+	// Responses and legacy field spellings are stripped by the payload hook too.
+	const stripped = omitMaxTokensFields({ model: "m", max_output_tokens: 1000, max_tokens: 1000, max_completion_tokens: 1000, stream: true });
+	assert.deepEqual(stripped, { model: "m", stream: true });
 });

@@ -28,8 +28,7 @@ function sampleCatalog() {
 
 const DEFAULT_CONFIG = {
 	providerRoute: "opendesign-go",
-	defaultContextWindow: 1_048_576,
-	defaultMaxTokens: 32_768
+	defaultContextWindow: 1_048_576
 };
 
 test("plainModelName returns the configured or catalog name without capability tags", () => {
@@ -108,7 +107,10 @@ test("buildModelInfo exposes plain names and raw English reasoning effort labels
 	}
 	assert.equal(info.reasoning.defaultEffort, "max");
 	assert.equal(info.context.contextWindow, 1_000_000);
-	assert.equal(info.defaultMaxTokens, 32_000);
+
+	const explicitDefault = resolveEntry(MODEL_ID, { id: MODEL_ID, defaultEffort: "low" }, catalog);
+	const explicitInfo = buildModelInfo({ provider: "opendesign-go", id: MODEL_ID, resolved: explicitDefault, config: DEFAULT_CONFIG });
+	assert.equal(explicitInfo.reasoning.defaultEffort, "low");
 });
 
 test("buildModelInfo keeps custom effort ids verbatim and omits reasoning for non-reasoning models", () => {

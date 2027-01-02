@@ -36,9 +36,9 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
   - 国内站公开套餐 `https://api.opendesign.cn/api/v1/public/cn/go-plans`
   - 国内站 API 钱包价格 `https://api.opendesign.cn/api/v1/public/model-prices`
 - 网关决定模型是否存在、上下文窗口、默认输出预算、输入模态、推理能力等能力信息；定价目录补充名称、模型类型与套餐可用性；媒体模型会记录在目录中，但不进入聊天模型选择器。
-- 官方最大输出单独从 OpenDesign 官方模型目录页读取：刷新模型时会读取每个模型页的“最大输出”（例如 DeepSeek V4.1 Flash 为 393,216），并写入已启用模型条目的 `maxTokens`。国内站、国际站使用同一套模型级规格；网关 `/v1/models` 的 `max_completion_tokens` / `metadata.output_budget` 是默认输出预算，不是模型最大输出，没有公开页的模型保留该预算作为回退。
 - 每个站点独立保存模型偏好（国际站 `models`，国内站 `cnModels`）。profile 配置中只写入已启用模型的完整条目，条目存在即表示启用；关闭模型会整条删除。推理等级选择保存在 `selectedEfforts` 中，默认推理等级保存在 `defaultEffort` 中。`modelSource` 为 `catalog` 时提供全部实时模型；为 `selected` 时只提供已保存列表中的模型。首次使用的默认值为 `selected` 且模型列表为空，因此初始不会启用任何模型。
-- 每个模型条目还可以在 `defaultEffort` 中保存默认推理等级。未手动选择时，插件默认预设当前已选等级中的最高等级（有 max 选 max，否则依次 xhigh/high/medium/low/minimal）。编辑推理等级菜单为每个等级提供互斥的“默认”开关；开启某一等级后，在新对话框选择该模型时默认使用该等级（且该等级保持选中）。
+- 每个模型条目还可以在 `defaultEffort` 中保存默认推理等级。默认推理等级取当前已选推理等级中的最高级（按 `max` > `xhigh` > `high` > `medium` > `low` > `minimal` 优先级，有 `max` 选 `max`，没有 `max` 选 `xhigh`，依此类推）；手动设置的 `defaultEffort` 优先于默认最高级。编辑推理等级菜单为每个等级提供互斥的“默认”开关；开启某一等级后，插件将其作为该模型的默认推理等级下发，且该等级保持选中。推理档位与请求输出上限字段相互独立，默认最高推理档下请求仍不指定输出上限。
+- 请求输出长度由网关处理：发往 OpenAI 兼容网关的请求体不指定输出上限（wire 在 `onPayload` 阶段保持 `max_tokens` / `max_completion_tokens` 字段省略），由网关按模型自身能力决定输出。上层调用显式传入的 `maxTokens` 参数会照常透传；`anthropic-messages` 协议因接口要求 `max_tokens` 必填而携带模型输出容量值。
 - 账号登录成功后，插件会立即对登录站点自动执行一次刷新模型；点击推理等级菜单外部区域会关闭该菜单。
 - 模型可用性测试可逐个检测模型（包括当前停用的模型），显示可用、不可用或无响应。模型调用使用配置中的重试次数、请求超时与流式超时。
 - 点击刷新模型会重新拉取实时模型列表及其推理等级；刷新、检测或保存期间“编辑推理等级”按钮不可点击，只要可用性检测结果为“可用”，无论模型开关是否启用都可编辑推理等级。
@@ -49,7 +49,7 @@ OpenDesign Connect 是一个非官方 DSH 社区插件，用于将 OpenDesign �
 
 ## 额度与用量
 
-- 进入插件界面会自动测试连接并刷新模型；刷新模型会重新拉取实时模型列表、定价目录、官方模型最大输出以及国内站 `model-prices`，并把官方的 `maxTokens` 写回对应站点的配置。
+- 进入插件界面会自动测试连接并刷新模型；刷新模型会重新拉取实时模型列表、定价目录以及国内站 `model-prices`。
 - 额度数据来自控制面：
   - `GET /api/v1/workspaces/{workspaceId}/billing/preflight`：Coding Plan 滚动窗口（如 5 小时等窗口）、套餐 tier、API 钱包余额
   - `GET /api/v1/workspaces/{workspaceId}/billing/summary`：套餐状态、续费时间与余额补充
